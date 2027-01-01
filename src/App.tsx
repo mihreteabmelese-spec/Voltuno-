@@ -18,6 +18,7 @@ import { TopNavbar } from './components/TopNavbar';
 import { CodeEditorPane } from './components/CodeEditorPane';
 import { SimulationCanvas } from './components/SimulationCanvas';
 import { SerialDrawer } from './components/SerialDrawer';
+import { LandingPage } from './components/LandingPage';
 
 const STORAGE_KEY = 'voltuno_workspace_v1';
 const THEME_KEY = 'voltuno_theme_v1';
@@ -112,6 +113,12 @@ export default function App() {
   const initialRef = useRef<SavedWorkspace | null>(null);
   if (!initialRef.current) initialRef.current = loadInitialWorkspace();
 
+  const [view, setView] = useState<'landing' | 'simulator'>(() => {
+    if (typeof window !== 'undefined' && window.location.hash.startsWith('#voltuno=')) {
+      return 'simulator';
+    }
+    return 'landing';
+  });
   const [theme, setTheme] = useState<ThemeMode>(() => {
     try {
       return window.localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark';
@@ -431,6 +438,28 @@ export default function App() {
     showToast(`Added ${line}`);
   };
 
+  const handleLaunchSimulator = useCallback(() => {
+    setView('simulator');
+    requestAnimationFrame(() => {
+      setFitTrigger((n) => n + 1);
+    });
+  }, []);
+
+  const handleOpenLanding = useCallback(() => {
+    engineRef.current?.stop();
+    setView('landing');
+  }, []);
+
+  if (view === 'landing') {
+    return (
+      <LandingPage
+        onLaunchSimulator={handleLaunchSimulator}
+        theme={theme}
+        onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+      />
+    );
+  }
+
   return (
     <div
       className="h-[100dvh] w-full max-w-full flex flex-col overflow-hidden"
@@ -457,6 +486,7 @@ export default function App() {
         running={snapshot.running}
         onPlay={handlePlay}
         onStop={handleStop}
+        onOpenLanding={handleOpenLanding}
       />
 
       {/* Sections 2 & 3: Desktop Split-Screen / Mobile Single-Pane Workspace */}

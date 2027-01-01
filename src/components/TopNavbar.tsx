@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  BookOpen,
   ChevronDown,
   Download,
   FileCode2,
@@ -29,6 +30,7 @@ interface TopNavbarProps {
   running: boolean;
   onPlay: () => void;
   onStop: () => void;
+  onOpenLanding: () => void;
 }
 
 export const TopNavbar: React.FC<TopNavbarProps> = ({
@@ -45,6 +47,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
   running,
   onPlay,
   onStop,
+  onOpenLanding,
 }) => {
   const [tplOpen, setTplOpen] = useState(false);
   const [saveMenuOpen, setSaveMenuOpen] = useState(false);
@@ -82,21 +85,39 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
           color: 'var(--text-primary)',
         }}
       >
-        {/* Left: VoltUno Wordmark (+ Desktop Templates & Save) */}
+        {/* Left: VoltUno Wordmark (+ Desktop Story, Templates & Save) */}
         <div className="flex items-center gap-3 min-w-0">
           <div
             className="flex items-center gap-2 md:pr-3 md:border-r shrink-0"
             style={{ borderColor: 'var(--border-subtle)' }}
           >
-            <div
-              className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
-              style={{ backgroundColor: 'var(--accent-lime)', color: 'var(--accent-lime-ink)' }}
+            <button
+              type="button"
+              onClick={onOpenLanding}
+              title="Back to VoltUno Story"
+              className="flex items-center gap-2 rounded-lg py-1 pr-1 transition-opacity hover:opacity-85 focus:outline-none"
             >
-              <Zap className="w-4 h-4 fill-current" strokeWidth={2.2} />
-            </div>
-            <span className="font-bold tracking-tight text-[19px] leading-none">
-              Volt<span style={{ color: 'var(--accent-lime)' }}>Uno</span>
-            </span>
+              <div
+                className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
+                style={{ backgroundColor: 'var(--accent-lime)', color: 'var(--accent-lime-ink)' }}
+              >
+                <Zap className="w-4 h-4 fill-current" strokeWidth={2.2} />
+              </div>
+              <span className="font-bold tracking-tight text-[19px] leading-none">
+                Volt<span style={{ color: 'var(--accent-lime)' }}>Uno</span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenLanding}
+              className="hidden md:inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-[13px] font-medium whitespace-nowrap transition-colors hover:bg-[var(--bg-hover)]"
+              style={{ color: 'var(--text-secondary)' }}
+              title="Read Why I Built VoltUno & Builder Story"
+            >
+              <BookOpen className="w-3.5 h-3.5" style={{ color: 'var(--accent-lime)' }} />
+              <span>Story</span>
+            </button>
           </div>
 
           {/* Desktop-only Starter Templates Dropdown */}
@@ -390,6 +411,29 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
 
             {/* Scrollable Body */}
             <div className="flex-1 overflow-y-auto p-4 space-y-5">
+              {/* Return to Story & Builder Page */}
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onOpenLanding();
+                }}
+                className="w-full h-11 px-3.5 rounded-xl border flex items-center justify-between text-[13.5px] font-semibold"
+                style={{
+                  backgroundColor: 'var(--bg-editor)',
+                  borderColor: 'var(--border-subtle)',
+                  color: 'var(--text-primary)',
+                }}
+              >
+                <span className="flex items-center gap-2">
+                  <BookOpen className="w-4 h-4" style={{ color: 'var(--accent-lime)' }} />
+                  VoltUno Story &amp; Builder
+                </span>
+                <span className="text-[12px]" style={{ color: 'var(--text-secondary)' }}>
+                  Home →
+                </span>
+              </button>
+
               {/* Save & Share Quick Actions */}
               <div className="space-y-2">
                 <p
