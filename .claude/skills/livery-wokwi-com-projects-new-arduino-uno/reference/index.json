@@ -1,0 +1,580 @@
+{
+ "note": "Everything here is the source page as rendered at 1440px, its words included. Copy from these files rather than redrawing.",
+ "viewport": 1440,
+ "lang": "en",
+ "sections": [
+  {
+   "file": "sections/01-header.html",
+   "name": "01-header",
+   "tag": "header",
+   "bytes": 9404
+  },
+  {
+   "file": "sections/02-div.html",
+   "name": "02-div",
+   "tag": "div",
+   "bytes": 761
+  },
+  {
+   "file": "sections/03-div.html",
+   "name": "03-div",
+   "tag": "div",
+   "bytes": 13780
+  },
+  {
+   "file": "sections/04-div.html",
+   "name": "04-div",
+   "tag": "div",
+   "bytes": 19924
+  }
+ ],
+ "svgs": [
+  {
+   "file": "reference/assets/svg/001-logo-header.svg",
+   "role": "logo",
+   "width": 80,
+   "height": 24,
+   "label": null,
+   "section": "01-header",
+   "animated": false,
+   "copies": 1,
+   "colors": [
+    "rgb(255, 255, 255)"
+   ]
+  },
+  {
+   "file": "reference/assets/svg/002-icon-header.svg",
+   "role": "icon",
+   "width": 24,
+   "height": 24,
+   "label": null,
+   "section": "01-header",
+   "animated": false,
+   "copies": 1,
+   "colors": [
+    "rgba(255, 255, 255, 0.3)"
+   ]
+  },
+  {
+   "file": "reference/assets/svg/003-icon-header.svg",
+   "role": "icon",
+   "width": 24,
+   "height": 24,
+   "label": null,
+   "section": "01-header",
+   "animated": false,
+   "copies": 1,
+   "colors": [
+    "rgb(255, 255, 255)"
+   ]
+  },
+  {
+   "file": "reference/assets/svg/004-icon-header.svg",
+   "role": "icon",
+   "width": 24,
+   "height": 24,
+   "label": null,
+   "section": "01-header",
+   "animated": false,
+   "copies": 1,
+   "colors": [
+    "rgb(255, 255, 255)"
+   ]
+  },
+  {
+   "file": "reference/assets/svg/005-icon-header.svg",
+   "role": "icon",
+   "width": 24,
+   "height": 24,
+   "label": null,
+   "section": "01-header",
+   "animated": false,
+   "copies": 1,
+   "colors": [
+    "rgb(255, 255, 255)"
+   ]
+  },
+  {
+   "file": "reference/assets/svg/006-icon-div.svg",
+   "role": "icon",
+   "width": 20,
+   "height": 20,
+   "label": null,
+   "section": "02-div",
+   "animated": false,
+   "copies": 1,
+   "colors": []
+  },
+  {
+   "file": "reference/assets/svg/007-icon-div.svg",
+   "role": "icon",
+   "width": 24,
+   "height": 24,
+   "label": null,
+   "section": "04-div",
+   "animated": false,
+   "copies": 1,
+   "colors": [
+    "rgb(255, 255, 255)"
+   ]
+  },
+  {
+   "file": "reference/assets/svg/008-icon-div.svg",
+   "role": "icon",
+   "width": 24,
+   "height": 24,
+   "label": null,
+   "section": "04-div",
+   "animated": false,
+   "copies": 1,
+   "colors": [
+    "rgb(255, 255, 255)"
+   ]
+  },
+  {
+   "file": "reference/assets/svg/009-icon-div.svg",
+   "role": "icon",
+   "width": 24,
+   "height": 24,
+   "label": null,
+   "section": "04-div",
+   "animated": false,
+   "copies": 1,
+   "colors": [
+    "rgb(255, 255, 255)"
+   ]
+  }
+ ],
+ "images": [
+  {
+   "file": "reference/assets/images/011-favicon.svg",
+   "from": "https://wokwi.com/favicon.svg",
+   "bytes": 4916,
+   "width": null,
+   "height": null
+  },
+  {
+   "file": "reference/assets/images/012-favicon-white.png",
+   "from": "https://wokwi.com/favicon-white.png",
+   "bytes": 2390,
+   "width": 31,
+   "height": 26
+  },
+  {
+   "file": "reference/assets/images/013-favicon.png",
+   "from": "https://wokwi.com/favicon.png",
+   "bytes": 824,
+   "width": 31,
+   "height": 26
+  }
+ ],
+ "fonts": [
+  {
+   "family": "Roboto",
+   "weight": "300",
+   "style": "normal",
+   "files": [
+    "assets/fonts/001-001f750b538f7a9e-s.woff2"
+   ]
+  },
+  {
+   "family": "Roboto",
+   "weight": "300",
+   "style": "normal",
+   "files": [
+    "assets/fonts/002-80841ae24d03ed90-s.woff2"
+   ]
+  },
+  {
+   "family": "Roboto",
+   "weight": "300",
+   "style": "normal",
+   "files": [
+    "assets/fonts/003-5eae37b69937655e-s.woff2"
+   ]
+  },
+  {
+   "family": "Roboto",
+   "weight": "300",
+   "style": "normal",
+   "files": [
+    "assets/fonts/004-4f48fe9100901594-s.woff2"
+   ]
+  },
+  {
+   "family": "Roboto",
+   "weight": "300",
+   "style": "normal",
+   "files": [
+    "assets/fonts/005-970d71e7dcbc144d-s.woff2"
+   ]
+  },
+  {
+   "family": "Roboto",
+   "weight": "300",
+   "style": "normal",
+   "files": [
+    "assets/fonts/006-b3f718d64f9a6dea-s.woff2"
+   ]
+  },
+  {
+   "family": "Roboto",
+   "weight": "300",
+   "style": "normal",
+   "files": [
+    "assets/fonts/007-4120b0a488381b31-s.woff2"
+   ]
+  },
+  {
+   "family": "Roboto",
+   "weight": "300",
+   "style": "normal",
+   "files": [
+    "assets/fonts/008-1a634e73dfeff02c-s.woff2"
+   ]
+  },
+  {
+   "family": "Roboto",
+   "weight": "300",
+   "style": "normal",
+   "files": [
+    "assets/fonts/009-1e41be92c43b3255-s-p.woff2"
+   ]
+  },
+  {
+   "family": "Roboto",
+   "weight": "400",
+   "style": "normal",
+   "files": [
+    "assets/fonts/001-001f750b538f7a9e-s.woff2"
+   ]
+  },
+  {
+   "family": "Roboto",
+   "weight": "400",
+   "style": "normal",
+   "files": [
+    "assets/fonts/002-80841ae24d03ed90-s.woff2"
+   ]
+  },
+  {
+   "family": "Roboto",
+   "weight": "400",
+   "style": "normal",
+   "files": [
+    "assets/fonts/003-5eae37b69937655e-s.woff2"
+   ]
+  },
+  {
+   "family": "Roboto",
+   "weight": "400",
+   "style": "normal",
+   "files": [
+    "assets/fonts/004-4f48fe9100901594-s.woff2"
+   ]
+  },
+  {
+   "family": "Roboto",
+   "weight": "400",
+   "style": "normal",
+   "files": [
+    "assets/fonts/005-970d71e7dcbc144d-s.woff2"
+   ]
+  },
+  {
+   "family": "Roboto",
+   "weight": "400",
+   "style": "normal",
+   "files": [
+    "assets/fonts/006-b3f718d64f9a6dea-s.woff2"
+   ]
+  },
+  {
+   "family": "Roboto",
+   "weight": "400",
+   "style": "normal",
+   "files": [
+    "assets/fonts/007-4120b0a488381b31-s.woff2"
+   ]
+  },
+  {
+   "family": "Roboto",
+   "weight": "400",
+   "style": "normal",
+   "files": [
+    "assets/fonts/008-1a634e73dfeff02c-s.woff2"
+   ]
+  },
+  {
+   "family": "Roboto",
+   "weight": "400",
+   "style": "normal",
+   "files": [
+    "assets/fonts/009-1e41be92c43b3255-s-p.woff2"
+   ]
+  },
+  {
+   "family": "Roboto",
+   "weight": "500",
+   "style": "normal",
+   "files": [
+    "assets/fonts/001-001f750b538f7a9e-s.woff2"
+   ]
+  },
+  {
+   "family": "Roboto",
+   "weight": "500",
+   "style": "normal",
+   "files": [
+    "assets/fonts/002-80841ae24d03ed90-s.woff2"
+   ]
+  },
+  {
+   "family": "Roboto",
+   "weight": "500",
+   "style": "normal",
+   "files": [
+    "assets/fonts/003-5eae37b69937655e-s.woff2"
+   ]
+  },
+  {
+   "family": "Roboto",
+   "weight": "500",
+   "style": "normal",
+   "files": [
+    "assets/fonts/004-4f48fe9100901594-s.woff2"
+   ]
+  },
+  {
+   "family": "Roboto",
+   "weight": "500",
+   "style": "normal",
+   "files": [
+    "assets/fonts/005-970d71e7dcbc144d-s.woff2"
+   ]
+  },
+  {
+   "family": "Roboto",
+   "weight": "500",
+   "style": "normal",
+   "files": [
+    "assets/fonts/006-b3f718d64f9a6dea-s.woff2"
+   ]
+  },
+  {
+   "family": "Roboto",
+   "weight": "500",
+   "style": "normal",
+   "files": [
+    "assets/fonts/007-4120b0a488381b31-s.woff2"
+   ]
+  },
+  {
+   "family": "Roboto",
+   "weight": "500",
+   "style": "normal",
+   "files": [
+    "assets/fonts/008-1a634e73dfeff02c-s.woff2"
+   ]
+  },
+  {
+   "family": "Roboto",
+   "weight": "500",
+   "style": "normal",
+   "files": [
+    "assets/fonts/009-1e41be92c43b3255-s-p.woff2"
+   ]
+  },
+  {
+   "family": "Roboto",
+   "weight": "700",
+   "style": "normal",
+   "files": [
+    "assets/fonts/001-001f750b538f7a9e-s.woff2"
+   ]
+  },
+  {
+   "family": "Roboto",
+   "weight": "700",
+   "style": "normal",
+   "files": [
+    "assets/fonts/002-80841ae24d03ed90-s.woff2"
+   ]
+  },
+  {
+   "family": "Roboto",
+   "weight": "700",
+   "style": "normal",
+   "files": [
+    "assets/fonts/003-5eae37b69937655e-s.woff2"
+   ]
+  },
+  {
+   "family": "Roboto",
+   "weight": "700",
+   "style": "normal",
+   "files": [
+    "assets/fonts/004-4f48fe9100901594-s.woff2"
+   ]
+  },
+  {
+   "family": "Roboto",
+   "weight": "700",
+   "style": "normal",
+   "files": [
+    "assets/fonts/005-970d71e7dcbc144d-s.woff2"
+   ]
+  },
+  {
+   "family": "Roboto",
+   "weight": "700",
+   "style": "normal",
+   "files": [
+    "assets/fonts/006-b3f718d64f9a6dea-s.woff2"
+   ]
+  },
+  {
+   "family": "Roboto",
+   "weight": "700",
+   "style": "normal",
+   "files": [
+    "assets/fonts/007-4120b0a488381b31-s.woff2"
+   ]
+  },
+  {
+   "family": "Roboto",
+   "weight": "700",
+   "style": "normal",
+   "files": [
+    "assets/fonts/008-1a634e73dfeff02c-s.woff2"
+   ]
+  },
+  {
+   "family": "Roboto",
+   "weight": "700",
+   "style": "normal",
+   "files": [
+    "assets/fonts/009-1e41be92c43b3255-s-p.woff2"
+   ]
+  },
+  {
+   "family": "codicon",
+   "weight": "400",
+   "style": "normal",
+   "files": [
+    "assets/fonts/010-codicon.ttf"
+   ]
+  }
+ ],
+ "media": [],
+ "icons": [
+  {
+   "rel": "icon",
+   "sizes": null,
+   "file": "reference/assets/images/011-favicon.svg",
+   "from": "https://wokwi.com/favicon.svg"
+  },
+  {
+   "rel": "icon",
+   "sizes": null,
+   "file": "reference/assets/images/012-favicon-white.png",
+   "from": "https://wokwi.com/favicon-white.png"
+  },
+  {
+   "rel": "icon",
+   "sizes": null,
+   "file": "reference/assets/images/013-favicon.png",
+   "from": "https://wokwi.com/favicon.png"
+  }
+ ],
+ "cssVars": {
+  "--default-font": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen,Ubuntu,Cantarell,Fira Sans,Droid Sans,Helvetica Neue,sans-serif",
+  "--separator-border": "rgba(128,128,128,0.35)",
+  "--sash-hover-transition-duration": "0.1s",
+  "--focus-border": "#007fd4",
+  "--sash-size": "8px",
+  "--sash-hover-size": "4px",
+  "--vscode-sash-size": "4px",
+  "--vscode-sash-hover-size": "4px"
+ },
+ "scripts": [
+  {
+   "file": "reference/scripts/01-4bd1b696-af7f5403e6433f15.js",
+   "from": "https://wokwi.com/_next/static/chunks/4bd1b696-af7f5403e6433f15.js",
+   "bytes": 204659
+  },
+  {
+   "file": "reference/scripts/02-3794-e79c21874195ab0e.js",
+   "from": "https://wokwi.com/_next/static/chunks/3794-e79c21874195ab0e.js",
+   "bytes": 245087
+  },
+  {
+   "file": "reference/scripts/03-main-app-01616dd5149e52c7.js",
+   "from": "https://wokwi.com/_next/static/chunks/main-app-01616dd5149e52c7.js",
+   "bytes": 529
+  },
+  {
+   "file": "reference/scripts/04-6468630d-823c25d3d5f14007.js",
+   "from": "https://wokwi.com/_next/static/chunks/6468630d-823c25d3d5f14007.js",
+   "bytes": 59348
+  },
+  {
+   "file": "reference/scripts/05-74efd9f1-833e51e84fea5d40.js",
+   "from": "https://wokwi.com/_next/static/chunks/74efd9f1-833e51e84fea5d40.js",
+   "bytes": 98490
+  },
+  {
+   "file": "reference/scripts/06-4924-a590aa5868732442.js",
+   "from": "https://wokwi.com/_next/static/chunks/4924-a590aa5868732442.js",
+   "bytes": 37344
+  },
+  {
+   "file": "reference/scripts/07-polyfills-42372ed130431b0a.js",
+   "from": "https://wokwi.com/_next/static/chunks/polyfills-42372ed130431b0a.js",
+   "bytes": 112541
+  },
+  {
+   "file": "reference/scripts/08-editor-main-nls.js",
+   "from": "https://wokwi.com/cdn/monaco-editor/0.48.0/vs/editor/editor.main.nls.js",
+   "bytes": 99132
+  },
+  {
+   "file": "reference/scripts/09-webpack-1537d6df870e5b91.js",
+   "from": "https://wokwi.com/_next/static/chunks/webpack-1537d6df870e5b91.js",
+   "bytes": 5889
+  },
+  {
+   "file": "reference/scripts/10-inline.js",
+   "from": "inline",
+   "bytes": 43
+  },
+  {
+   "file": "reference/scripts/11-inline.js",
+   "from": "inline",
+   "bytes": 24321
+  },
+  {
+   "file": "reference/scripts/12-loader.js",
+   "from": "https://wokwi.com/cdn/monaco-editor/0.48.0/vs/loader.js",
+   "bytes": 30051
+  },
+  {
+   "file": "reference/scripts/13-js.js",
+   "from": "https://www.googletagmanager.com/gtag/js?id=UA-150413053-5",
+   "bytes": 388354
+  },
+  {
+   "file": "reference/scripts/14-inline.js",
+   "from": "inline",
+   "bytes": 182
+  }
+ ],
+ "libraries": [],
+ "skipped": [
+  {
+   "url": "https://wokwi.com/cdn/monaco-editor/0.48.0/vs/editor/editor.main.js",
+   "reason": "Couldn't be downloaded."
+  }
+ ],
+ "notes": []
+}

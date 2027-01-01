@@ -1,0 +1,159 @@
+{
+ "url": "https://wokwi.com/projects/new/arduino-uno",
+ "idle": [
+  {
+   "path": "div.overflow-guard:nth-of-type(1) > div.monaco-scrollable-element.editor-scrollable:nth-of-type(2) > div.lines-content.monaco-editor-background:nth-of-type(1) > div.cursors-layer.cursor-line-style:nth-of-type(6) > div.cursor.monaco-mouse-cursor-text",
+   "property": "visibility",
+   "changes": 3,
+   "from": "hidden",
+   "to": "inherit",
+   "settleMs": 1255,
+   "lerp": null,
+   "range": 0
+  }
+ ],
+ "scroll": {
+  "movers": [],
+  "settleMs": null,
+  "lerp": null
+ },
+ "pointer": [
+  {
+   "path": "div > div.monaco-editor.no-user-select:nth-of-type(1) > div.overflow-guard:nth-of-type(1) > div.monaco-scrollable-element.editor-scrollable:nth-of-type(2) > div.invisible.scrollbar:nth-of-type(3)",
+   "property": "class",
+   "changes": 4,
+   "from": "+visible -invisible",
+   "to": "+invisible +fade -visible",
+   "settleMs": 1236,
+   "lerp": null,
+   "range": 0
+  },
+  {
+   "path": "main.project-page_main__KMKhI > div > div.split-view.split-view-horizontal > div.sash-container:nth-of-type(1) > div.sash.sash-module_sash__K-9lB",
+   "property": "class",
+   "changes": 1,
+   "from": "+sash-hover +sash-module_hover__80W6I",
+   "to": "+sash-hover +sash-module_hover__80W6I",
+   "settleMs": 1537,
+   "lerp": null,
+   "range": 0
+  }
+ ],
+ "header": null,
+ "navigation": [
+  {
+   "label": "/",
+   "from": "/projects/new/arduino-uno",
+   "to": "/",
+   "mechanism": "pushState",
+   "durationMs": 324,
+   "changes": [
+    {
+     "path": "div.monaco-editor.no-user-select > div.overflow-guard:nth-of-type(1) > div.monaco-scrollable-element.editor-scrollable:nth-of-type(2) > div.invisible.scrollbar:nth-of-type(3)",
+     "property": "class",
+     "from": "+invisible +fade -visible",
+     "to": "+invisible +fade -visible",
+     "atMs": 5,
+     "count": 1
+    },
+    {
+     "path": "div.monaco-editor.no-user-select",
+     "property": "class",
+     "from": "-focused",
+     "to": "-focused",
+     "atMs": 7,
+     "count": 1
+    },
+    {
+     "path": "div.monaco-editor.no-user-select > div.overflow-guard:nth-of-type(1) > div.monaco-scrollable-element.editor-scrollable:nth-of-type(2) > div.lines-content.monaco-editor-background:nth-of-type(1) > div.view-overlays:nth-of-type(1)",
+     "property": "class",
+     "from": "-focused",
+     "to": "-focused",
+     "atMs": 18,
+     "count": 1
+    },
+    {
+     "path": "div.monaco-editor.no-user-select > div.overflow-guard:nth-of-type(1) > div.margin:nth-of-type(1) > div.margin-view-overlays:nth-of-type(3)",
+     "property": "class",
+     "from": "-focused",
+     "to": "-focused",
+     "atMs": 18,
+     "count": 1
+    },
+    {
+     "path": "div.split-view-view.split-view-view-visible:nth-of-type(1) > div.workbench-desktop_editor__AmDGz > div:nth-of-type(2) > section.code-editor_wrapper__S_Mle > div",
+     "property": "data-mode-id",
+     "from": "",
+     "to": "",
+     "atMs": 324,
+     "count": 1
+    },
+    {
+     "path": "div.monaco-editor.no-user-select > div.overflow-guard:nth-of-type(1) > div.overlayWidgets:nth-of-type(5) > div.sticky-widget > div.sticky-widget-lines-scrollable:nth-of-type(2)",
+     "property": "--vscode-editorstickyscroll-scrollablewidth",
+     "from": "619px",
+     "to": "-15px",
+     "atMs": 324,
+     "count": 1
+    },
+    {
+     "path": "div.split-view-view.split-view-view-visible:nth-of-type(1) > div.workbench-desktop_editor__AmDGz > div:nth-of-type(2) > section.code-editor_wrapper__S_Mle > div",
+     "property": "data-keybinding-context",
+     "from": "",
+     "to": "",
+     "atMs": 324,
+     "count": 1
+    }
+   ],
+   "animations": [
+    {
+     "path": "div.monaco-editor.no-user-select > div.overflow-guard > div.monaco-scrollable-element.editor-scrollable > div.invisible.scrollbar",
+     "kind": "transition",
+     "name": "opacity",
+     "property": "opacity",
+     "durationMs": 800,
+     "delayMs": 0,
+     "easing": "linear",
+     "keyframes": "[{\"offset\":0,\"easing\":\"linear\",\"opacity\":\"1\"},{\"offset\":1,\"easing\":\"linear\",\"opacity\":\"0\"}]",
+     "infinite": false,
+     "startedAt": 22
+    }
+   ],
+   "film": {
+    "frames": [
+     0,
+     63,
+     107,
+     160,
+     233
+    ]
+   }
+  }
+ ],
+ "menu": null,
+ "hovers": [],
+ "clicks": [],
+ "canvases": [
+  {
+   "path": "div.monaco-scrollable-element > canvas",
+   "kind": "2d",
+   "width": 14,
+   "height": 797,
+   "fixed": false,
+   "drivenBy": [],
+   "settleMs": null,
+   "perFrame": {
+    "clearRect": 1,
+    "fillRect": 3,
+    "beginPath": 1,
+    "lineTo": 2,
+    "stroke": 2
+   },
+   "images": [],
+   "shaders": [],
+   "uniforms": []
+  }
+ ],
+ "text": [],
+ "notes": []
+}

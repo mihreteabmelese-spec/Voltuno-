@@ -1,0 +1,562 @@
+{
+ "note": "CSS animations are in styles.css (their @keyframes are listed here too). `animations` says which element runs which; `scripted` are element.animate() calls with real keyframes; `players` are videos and Lottie/Rive players with the file they load; `recorded` are what the page's scripts wrote frame by frame while it loaded and was scrolled (one track per element and property, samples are [ms, value, scrollY]: replay them with the same timing); `classChanges` are classes scripts added or removed, with when and at what scroll; `films` are pictures of each moving thing over one cycle (look at them); `states` picture controls at rest, on hover and on focus; `scrollReveals` are elements the page's scripts watch as they scroll into view (their classes are as they ended up: write a small IntersectionObserver that adds the class the stylesheet keys on).",
+ "keyframes": [
+  {
+   "name": "diagram-part-pins_pin-overlay__3i4BG",
+   "css": "@keyframes diagram-part-pins_pin-overlay__3i4BG { \n  100% { background: rgb(122, 201, 122); }\n}"
+  },
+  {
+   "name": "diagram-part_border-dance__cbyRo",
+   "css": "@keyframes diagram-part_border-dance__cbyRo { \n  0% { background-position: 0px 0px, 100% 100%, 0px 100%, 100% 0px; }\n  100% { background-position: 100% 0px, 0px 100%, 0px 0px, 100% 100%; }\n}"
+  },
+  {
+   "name": "diagram-wires_outline-ants__hUPpT",
+   "css": "@keyframes diagram-wires_outline-ants__hUPpT { \n  0% { stroke-dashoffset: 0; }\n  100% { stroke-dashoffset: 24px; }\n}"
+  },
+  {
+   "name": "animation-f6tr5a",
+   "css": "@-webkit-keyframes animation-f6tr5a { \n  0% { transform: scale(1); }\n  50% { transform: scale(0.92); }\n  100% { transform: scale(1); }\n}"
+  },
+  {
+   "name": "animation-5ich1p",
+   "css": "@-webkit-keyframes animation-5ich1p { \n  0% { opacity: 1; }\n  100% { opacity: 0; }\n}"
+  },
+  {
+   "name": "animation-1taevns",
+   "css": "@-webkit-keyframes animation-1taevns { \n  0% { transform: scale(0); opacity: 0.1; }\n  100% { transform: scale(1); opacity: 0.3; }\n}"
+  },
+  {
+   "name": "codicon-spin",
+   "css": "@keyframes codicon-spin { \n  100% { transform: rotate(1turn); }\n}"
+  },
+  {
+   "name": "monaco-findInput-highlight-0",
+   "css": "@keyframes monaco-findInput-highlight-0 { \n  0% { background: rgba(253, 255, 0, 0.8); }\n  100% { background: transparent; }\n}"
+  },
+  {
+   "name": "monaco-findInput-highlight-1",
+   "css": "@keyframes monaco-findInput-highlight-1 { \n  0% { background: rgba(253, 255, 0, 0.8); }\n  99% { background: transparent; }\n}"
+  },
+  {
+   "name": "monaco-findInput-highlight-dark-0",
+   "css": "@keyframes monaco-findInput-highlight-dark-0 { \n  0% { background: rgba(255, 255, 255, 0.44); }\n  100% { background: transparent; }\n}"
+  },
+  {
+   "name": "monaco-findInput-highlight-dark-1",
+   "css": "@keyframes monaco-findInput-highlight-dark-1 { \n  0% { background: rgba(255, 255, 255, 0.44); }\n  99% { background: transparent; }\n}"
+  },
+  {
+   "name": "progress",
+   "css": "@keyframes progress { \n  0% { transform: translateX(0px) scaleX(1); }\n  50% { transform: translateX(2500%) scaleX(3); }\n  100% { transform: translateX(4900%) scaleX(1); }\n}"
+  },
+  {
+   "name": "monaco-cursor-smooth",
+   "css": "@keyframes monaco-cursor-smooth { \n  0%, 20% { opacity: 1; }\n  60%, 100% { opacity: 0; }\n}"
+  },
+  {
+   "name": "monaco-cursor-phase",
+   "css": "@keyframes monaco-cursor-phase { \n  0%, 20% { opacity: 1; }\n  90%, 100% { opacity: 0; }\n}"
+  },
+  {
+   "name": "monaco-cursor-expand",
+   "css": "@keyframes monaco-cursor-expand { \n  0%, 20% { transform: scaleY(1); }\n  80%, 100% { transform: scaleY(0); }\n}"
+  },
+  {
+   "name": "fadein",
+   "css": "@keyframes fadein { \n  0% { opacity: 0; visibility: visible; }\n  100% { opacity: 1; }\n}"
+  },
+  {
+   "name": "fadeIn",
+   "css": "@keyframes fadeIn { \n  0% { opacity: 0; }\n  100% { opacity: 1; }\n}"
+  },
+  {
+   "name": "fadeOut",
+   "css": "@keyframes fadeOut { \n  0% { opacity: 1; }\n  100% { opacity: 0; }\n}"
+  }
+ ],
+ "animations": [
+  {
+   "path": "div > div.monaco-editor.no-user-select:nth-of-type(1) > div.overflowingContentWidgets:nth-of-type(2) > div > div.monaco-hover.hidden:nth-of-type(5)",
+   "name": "fadein",
+   "duration": "0.1s",
+   "delay": "0s",
+   "easing": "linear",
+   "iterations": "1",
+   "direction": "normal",
+   "fill": "none",
+   "section": 2
+  }
+ ],
+ "scripted": [],
+ "players": [],
+ "scrollReveals": [
+  {
+   "path": "div.MuiStack-root.mui-zf0iqh:nth-of-type(2) > header > div.header-small_toolbar__yvrzx > a.header-small_logo__fLyJP",
+   "classes": "header-small_logo__fLyJP",
+   "transition": "all",
+   "section": 0
+  }
+ ],
+ "recorded": [
+  {
+   "path": "div.overflow-guard:nth-of-type(1) > div.monaco-scrollable-element.editor-scrollable:nth-of-type(2) > div.lines-content.monaco-editor-background:nth-of-type(1) > div.cursors-layer.cursor-line-style:nth-of-type(6) > div.cursor.monaco-mouse-cursor-text",
+   "tag": "div",
+   "property": "visibility",
+   "samples": [
+    [
+     0,
+     "inherit",
+     0
+    ],
+    [
+     825,
+     "hidden",
+     0
+    ],
+    [
+     1325,
+     "inherit",
+     0
+    ],
+    [
+     1825,
+     "hidden",
+     0
+    ],
+    [
+     2325,
+     "inherit",
+     0
+    ],
+    [
+     2825,
+     "hidden",
+     0
+    ],
+    [
+     3325,
+     "inherit",
+     0
+    ],
+    [
+     3825,
+     "hidden",
+     0
+    ],
+    [
+     4325,
+     "inherit",
+     0
+    ],
+    [
+     4825,
+     "hidden",
+     0
+    ],
+    [
+     5325,
+     "inherit",
+     0
+    ],
+    [
+     5825,
+     "hidden",
+     0
+    ],
+    [
+     6325,
+     "inherit",
+     0
+    ],
+    [
+     6825,
+     "hidden",
+     0
+    ],
+    [
+     7325,
+     "inherit",
+     0
+    ],
+    [
+     7825,
+     "hidden",
+     0
+    ],
+    [
+     9338,
+     "inherit",
+     0
+    ],
+    [
+     9426,
+     "hidden",
+     0
+    ]
+   ],
+   "changes": 18,
+   "startMs": 1935,
+   "durationMs": 9426,
+   "trigger": "loop",
+   "section": 2
+  },
+  {
+   "path": "div.split-view.split-view-horizontal > div.split-view-container:nth-of-type(2) > div.split-view-view.split-view-view-visible:nth-of-type(1) > div.workbench-desktop_editor__AmDGz > div:nth-of-type(2)",
+   "tag": "div",
+   "property": "overflow",
+   "samples": [
+    [
+     0,
+     "hidden",
+     0
+    ],
+    [
+     0,
+     "",
+     0
+    ],
+    [
+     927,
+     "hidden",
+     0
+    ],
+    [
+     927,
+     "",
+     0
+    ]
+   ],
+   "changes": 4,
+   "startMs": 840,
+   "durationMs": 927,
+   "trigger": "loop",
+   "section": 2
+  },
+  {
+   "path": "div.monaco-editor.no-user-select:nth-of-type(1) > div.overflow-guard:nth-of-type(1) > div.monaco-scrollable-element.editor-scrollable:nth-of-type(2) > div.lines-content.monaco-editor-background:nth-of-type(1) > div.view-lines.monaco-mouse-cursor-text:nth-of-type(4)",
+   "tag": "div",
+   "property": "width",
+   "samples": [
+    [
+     0,
+     "47px",
+     0
+    ],
+    [
+     261,
+     "62px",
+     0
+    ],
+    [
+     261,
+     "165px",
+     0
+    ],
+    [
+     267,
+     "633px",
+     0
+    ]
+   ],
+   "changes": 4,
+   "startMs": 1993,
+   "durationMs": 267,
+   "trigger": "load",
+   "section": 2
+  },
+  {
+   "path": "div.monaco-editor.no-user-select:nth-of-type(1) > div.overflow-guard:nth-of-type(1) > div.overlayWidgets:nth-of-type(5) > div.sticky-widget > div.sticky-widget-lines-scrollable:nth-of-type(2)",
+   "tag": "div",
+   "property": "--vscode-editorstickyscroll-scrollablewidth",
+   "samples": [
+    [
+     0,
+     "33px",
+     0
+    ],
+    [
+     261,
+     "48px",
+     0
+    ],
+    [
+     261,
+     "151px",
+     0
+    ],
+    [
+     267,
+     "619px",
+     0
+    ]
+   ],
+   "changes": 4,
+   "startMs": 1993,
+   "durationMs": 267,
+   "trigger": "load",
+   "section": 2
+  }
+ ],
+ "classChanges": [
+  {
+   "path": "main.project-page_main__KMKhI > div > div.split-view.split-view-horizontal > div.split-view-container:nth-of-type(2) > div.split-view-view.split-view-view-visible:nth-of-type(1)",
+   "added": [
+    "split-view-view-visible"
+   ],
+   "removed": [],
+   "atMs": 1763,
+   "scrollY": 0,
+   "section": -1
+  },
+  {
+   "path": "main.project-page_main__KMKhI > div > div.split-view.split-view-horizontal > div.split-view-container:nth-of-type(2) > div.split-view-view.split-view-view-visible:nth-of-type(2)",
+   "added": [
+    "split-view-view-visible"
+   ],
+   "removed": [],
+   "atMs": 1763,
+   "scrollY": 0,
+   "section": -1
+  },
+  {
+   "path": "main.project-page_main__KMKhI > div > div.split-view.split-view-horizontal > div.sash-container:nth-of-type(1) > div.sash.sash-module_sash__K-9lB",
+   "added": [
+    "sash-vertical",
+    "sash-module_vertical__pB-rs"
+   ],
+   "removed": [],
+   "atMs": 1763,
+   "scrollY": 0,
+   "section": 1
+  },
+  {
+   "path": "main.project-page_main__KMKhI > div > div.split-view.split-view-horizontal > div.sash-container:nth-of-type(1) > div.sash.sash-module_sash__K-9lB",
+   "added": [
+    "sash-module_maximum__TCWxD"
+   ],
+   "removed": [],
+   "atMs": 1763,
+   "scrollY": 0,
+   "section": 1
+  },
+  {
+   "path": "main.project-page_main__KMKhI > div > div.split-view.split-view-horizontal > div.sash-container:nth-of-type(1) > div.sash.sash-module_sash__K-9lB",
+   "added": [
+    "sash-maximum"
+   ],
+   "removed": [],
+   "atMs": 1763,
+   "scrollY": 0,
+   "section": 1
+  },
+  {
+   "path": "main.project-page_main__KMKhI > div > div.split-view.split-view-horizontal > div.sash-container:nth-of-type(1) > div.sash.sash-module_sash__K-9lB",
+   "added": [],
+   "removed": [
+    "sash-module_maximum__TCWxD"
+   ],
+   "atMs": 1763,
+   "scrollY": 0,
+   "section": 1
+  },
+  {
+   "path": "main.project-page_main__KMKhI > div > div.split-view.split-view-horizontal > div.sash-container:nth-of-type(1) > div.sash.sash-module_sash__K-9lB",
+   "added": [],
+   "removed": [
+    "sash-maximum"
+   ],
+   "atMs": 1763,
+   "scrollY": 0,
+   "section": 1
+  },
+  {
+   "path": "div > div.monaco-editor.no-user-select:nth-of-type(1) > div.overflow-guard:nth-of-type(1) > div.monaco-scrollable-element.editor-scrollable:nth-of-type(2) > div.invisible.scrollbar:nth-of-type(2)",
+   "added": [
+    "invisible"
+   ],
+   "removed": [
+    "visible"
+   ],
+   "atMs": 2260,
+   "scrollY": 0,
+   "section": 2
+  },
+  {
+   "path": "div > div.monaco-editor.no-user-select:nth-of-type(1) > div.overflow-guard:nth-of-type(1) > div.monaco-scrollable-element.editor-scrollable:nth-of-type(2) > div.invisible.scrollbar:nth-of-type(3)",
+   "added": [
+    "invisible",
+    "fade"
+   ],
+   "removed": [
+    "visible"
+   ],
+   "atMs": 2758,
+   "scrollY": 0,
+   "section": 2
+  },
+  {
+   "path": "div.workbench-desktop_editor__AmDGz > div:nth-of-type(2) > section.code-editor_wrapper__S_Mle > div > div.monaco-editor.no-user-select:nth-of-type(1)",
+   "added": [],
+   "removed": [
+    "focused"
+   ],
+   "atMs": 9892,
+   "scrollY": 0,
+   "section": 2
+  },
+  {
+   "path": "div.monaco-editor.no-user-select:nth-of-type(1) > div.overflow-guard:nth-of-type(1) > div.monaco-scrollable-element.editor-scrollable:nth-of-type(2) > div.lines-content.monaco-editor-background:nth-of-type(1) > div.view-overlays:nth-of-type(1)",
+   "added": [],
+   "removed": [
+    "focused"
+   ],
+   "atMs": 9960,
+   "scrollY": 0,
+   "section": 2
+  },
+  {
+   "path": "div > div.monaco-editor.no-user-select:nth-of-type(1) > div.overflow-guard:nth-of-type(1) > div.margin:nth-of-type(1) > div.margin-view-overlays:nth-of-type(3)",
+   "added": [],
+   "removed": [
+    "focused"
+   ],
+   "atMs": 9960,
+   "scrollY": 0,
+   "section": 2
+  },
+  {
+   "path": "div.MuiStack-root.mui-zf0iqh:nth-of-type(2) > header > div.header-small_toolbar__yvrzx > div.MuiStack-root.mui-csffzd:nth-of-type(1) > button.MuiButtonBase-root.MuiButton-root",
+   "added": [],
+   "removed": [
+    "Mui-focusVisible"
+   ],
+   "atMs": 10231,
+   "scrollY": 0,
+   "section": 0
+  },
+  {
+   "path": "div > div.monaco-editor.no-user-select:nth-of-type(1) > div.overflow-guard:nth-of-type(1) > div.monaco-scrollable-element.editor-scrollable:nth-of-type(2) > div.invisible.scrollbar:nth-of-type(3)",
+   "added": [
+    "visible"
+   ],
+   "removed": [
+    "invisible",
+    "fade"
+   ],
+   "atMs": 11165,
+   "scrollY": 0,
+   "section": 2
+  },
+  {
+   "path": "div > div.monaco-editor.no-user-select:nth-of-type(1) > div.overflow-guard:nth-of-type(1) > div.monaco-scrollable-element.editor-scrollable:nth-of-type(2) > div.invisible.scrollbar:nth-of-type(3)",
+   "added": [
+    "invisible",
+    "fade"
+   ],
+   "removed": [
+    "visible"
+   ],
+   "atMs": 11251,
+   "scrollY": 0,
+   "section": 2
+  },
+  {
+   "path": "div.workbench-desktop_editor__AmDGz > div:nth-of-type(2) > section.code-editor_wrapper__S_Mle > div > div.monaco-editor.no-user-select:nth-of-type(1)",
+   "added": [
+    "focused"
+   ],
+   "removed": [],
+   "atMs": 11273,
+   "scrollY": 0,
+   "section": 2
+  },
+  {
+   "path": "div.monaco-editor.no-user-select:nth-of-type(1) > div.overflow-guard:nth-of-type(1) > div.monaco-scrollable-element.editor-scrollable:nth-of-type(2) > div.lines-content.monaco-editor-background:nth-of-type(1) > div.view-overlays:nth-of-type(1)",
+   "added": [
+    "focused"
+   ],
+   "removed": [],
+   "atMs": 11284,
+   "scrollY": 0,
+   "section": 2
+  },
+  {
+   "path": "div > div.monaco-editor.no-user-select:nth-of-type(1) > div.overflow-guard:nth-of-type(1) > div.margin:nth-of-type(1) > div.margin-view-overlays:nth-of-type(3)",
+   "added": [
+    "focused"
+   ],
+   "removed": [],
+   "atMs": 11284,
+   "scrollY": 0,
+   "section": 2
+  },
+  {
+   "path": "div.workbench-desktop_editor__AmDGz > div:nth-of-type(2) > section.code-editor_wrapper__S_Mle > div > div.monaco-editor.no-user-select:nth-of-type(1)",
+   "added": [],
+   "removed": [
+    "focused"
+   ],
+   "atMs": 11361,
+   "scrollY": 0,
+   "section": 2
+  },
+  {
+   "path": "div.monaco-editor.no-user-select:nth-of-type(1) > div.overflow-guard:nth-of-type(1) > div.monaco-scrollable-element.editor-scrollable:nth-of-type(2) > div.lines-content.monaco-editor-background:nth-of-type(1) > div.view-overlays:nth-of-type(1)",
+   "added": [],
+   "removed": [
+    "focused"
+   ],
+   "atMs": 11367,
+   "scrollY": 0,
+   "section": 2
+  },
+  {
+   "path": "div > div.monaco-editor.no-user-select:nth-of-type(1) > div.overflow-guard:nth-of-type(1) > div.margin:nth-of-type(1) > div.margin-view-overlays:nth-of-type(3)",
+   "added": [],
+   "removed": [
+    "focused"
+   ],
+   "atMs": 11367,
+   "scrollY": 0,
+   "section": 2
+  }
+ ],
+ "films": [
+  {
+   "file": "reference/motion/films/01-scripted-div.jpg",
+   "kind": "scripted",
+   "label": "Looping div: 3 moving parts (overflow, width, --vscode-editorstickyscroll-scrollablewidth)",
+   "section": "03-div",
+   "element": "div.split-view.split-view-horizontal > div.split-view-container:nth-of-type(2) > div.split-view-view.split-view-view-visible:nth-of-type(1) > div.workbench-desktop_editor__AmDGz > div:nth-of-type(2)",
+   "frameTimesMs": [
+    0,
+    277,
+    370,
+    556,
+    741,
+    927
+   ]
+  }
+ ],
+ "states": [
+  {
+   "file": "reference/components/01-button.jpg",
+   "kind": "button",
+   "label": "button button.MuiButtonBase-root.MuiButton-root:nth-of-type(1)",
+   "section": "01-header"
+  },
+  {
+   "file": "reference/components/02-button.jpg",
+   "kind": "button",
+   "label": "button button.MuiButtonBase-root.MuiButton-root",
+   "section": "01-header"
+  },
+  {
+   "file": "reference/components/03-nav-link.jpg",
+   "kind": "nav-link",
+   "label": "nav-link a",
+   "section": "01-header"
+  }
+ ],
+ "lottie": []
+}

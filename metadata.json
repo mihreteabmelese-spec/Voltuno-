@@ -1,0 +1,6 @@
+{
+  "name": "VoltUno",
+  "description": "Public browser-based Arduino Uno circuit simulator with real-time code execution, interactive wiring, glowing LEDs, sensor controls, and serial plotter.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
