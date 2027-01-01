@@ -53,6 +53,7 @@ interface SimulationCanvasProps {
   onPartInputChange: (partId: string, patch: Partial<PartRuntimeState>) => void;
   drawerOpen: boolean;
   onToggleDrawer: (open: boolean) => void;
+  fitTrigger?: number;
 }
 
 function formatTimer(ms: number): string {
@@ -118,10 +119,12 @@ export const SimulationCanvas: React.FC<SimulationCanvasProps> = ({
   onPartInputChange,
   drawerOpen,
   onToggleDrawer,
+  fitTrigger = 0,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [zoom, setZoom] = useState(1.05);
-  const [pan, setPan] = useState({ x: 32, y: 52 });
+  const [zoom, setZoom] = useState(1.25);
+  const [pan, setPan] = useState({ x: 60, y: 60 });
+  const [isPanning, setIsPanning] = useState(false);
   const [wireColor, setWireColor] = useState<string>(WIRE_COLOR_OPTIONS[0].hex);
   const [selectedPartId, setSelectedPartId] = useState<string | null>(null);
   const [selectedWireId, setSelectedWireId] = useState<string | null>(null);
@@ -189,37 +192,64 @@ export const SimulationCanvas: React.FC<SimulationCanvasProps> = ({
     [pan, zoom]
   );
 
-  // Fit all parts nicely inside the viewport
+  // Fit circuit/board cleanly so it fills ~70% of the simulation canvas area
   const fitToScreen = useCallback(() => {
     const rect = containerRef.current?.getBoundingClientRect();
-    if (!rect || diagram.parts.length === 0) return;
+    if (!rect || rect.width < 40 || rect.height < 40 || diagram.parts.length === 0) return;
     let minX = Infinity;
     let minY = Infinity;
     let maxX = -Infinity;
     let maxY = -Infinity;
     for (const p of diagram.parts) {
       const def = getComponentDef(p.type);
-      minX = Math.min(minX, p.left - 30);
-      minY = Math.min(minY, p.top - 40);
-      maxX = Math.max(maxX, p.left + def.width + 30);
-      maxY = Math.max(maxY, p.top + def.height + 30);
+      minX = Math.min(minX, p.left - 18);
+      minY = Math.min(minY, p.top - 22);
+      maxX = Math.max(maxX, p.left + def.width + 18);
+      maxY = Math.max(maxY, p.top + def.height + 18);
     }
-    const bw = Math.max(200, maxX - minX);
-    const bh = Math.max(200, maxY - minY);
-    const scale = Math.max(0.45, Math.min(1.5, Math.min((rect.width - 80) / bw, (rect.height - 100) / bh)));
+    const bw = Math.max(180, maxX - minX);
+    const bh = Math.max(160, maxY - minY);
+    const targetW = rect.width * 0.72;
+    const targetH = rect.height * 0.72;
+    const scale = Math.max(0.55, Math.min(2.1, Math.min(targetW / bw, targetH / bh)));
     setZoom(Number(scale.toFixed(2)));
     setPan({
       x: (rect.width - bw * scale) / 2 - minX * scale,
-      y: (rect.height - bh * scale) / 2 - minY * scale + 18,
+      y: (rect.height - bh * scale) / 2 - minY * scale + 12,
     });
   }, [diagram.parts]);
 
-  // Fit on initial mount
+  // Fit on initial mount (wait for ResizeObserver measurement so first paint is exact)
+  const didInitialFitRef = useRef(false);
   useEffect(() => {
-    const t = window.setTimeout(fitToScreen, 40);
-    return () => window.clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    const el = containerRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver((entries) => {
+      if (!didInitialFitRef.current && entries[0]?.contentRect.width > 40) {
+        didInitialFitRef.current = true;
+        fitToScreen();
+      }
+    });
+    ro.observe(el);
+    const fallback = window.setTimeout(() => {
+      if (!didInitialFitRef.current) {
+        didInitialFitRef.current = true;
+        fitToScreen();
+      }
+    }, 60);
+    return () => {
+      ro.disconnect();
+      window.clearTimeout(fallback);
+    };
+  }, [fitToScreen]);
+
+  // Re-fit smoothly whenever a new Starter Template is selected
+  useEffect(() => {
+    if (fitTrigger > 0) {
+      const t = window.setTimeout(fitToScreen, 30);
+      return () => window.clearTimeout(t);
+    }
+  }, [fitTrigger, fitToScreen]);
 
   // Cancel wiring with Escape or delete selected item with Delete/Backspace
   useEffect(() => {
@@ -288,6 +318,7 @@ export const SimulationCanvas: React.FC<SimulationCanvasProps> = ({
       setWiringFrom(null);
       return;
     }
+    setIsPanning(true);
     dragRef.current = {
       mode: 'pan',
       startClientX: e.clientX,
@@ -329,14 +360,39 @@ export const SimulationCanvas: React.FC<SimulationCanvasProps> = ({
 
   const handlePointerUp = () => {
     dragRef.current = null;
+    setIsPanning(false);
   };
 
-  const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
-    if (e.ctrlKey || e.metaKey || Math.abs(e.deltaY) > 0) {
-      const factor = e.deltaY < 0 ? 1.08 : 0.92;
-      setZoom((prev) => Number(Math.max(0.4, Math.min(2.4, prev * factor)).toFixed(2)));
-    }
-  };
+  // Smooth cursor-centered mouse-wheel & trackpad zoom (non-passive to block browser scroll/zoom)
+  const zoomPanRef = useRef({ zoom, pan });
+  useEffect(() => {
+    zoomPanRef.current = { zoom, pan };
+  }, [zoom, pan]);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      // Allow scrolling inside ComponentDrawer cleanly without zooming canvas
+      if ((e.target as HTMLElement)?.closest('[data-component-drawer]')) return;
+      e.preventDefault();
+      const rect = el.getBoundingClientRect();
+      const cx = e.clientX - rect.left;
+      const cy = e.clientY - rect.top;
+      const { zoom: curZoom, pan: curPan } = zoomPanRef.current;
+      const factor = Math.exp(-e.deltaY * 0.0018);
+      const nextZoom = Number(Math.max(0.4, Math.min(2.8, curZoom * factor)).toFixed(3));
+      const worldX = (cx - curPan.x) / curZoom;
+      const worldY = (cy - curPan.y) / curZoom;
+      setZoom(nextZoom);
+      setPan({
+        x: cx - worldX * nextZoom,
+        y: cy - worldY * nextZoom,
+      });
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, []);
 
   const wiringStartPos = wiringFrom ? resolvePinPos(wiringFrom) : null;
   const selectedPart = selectedPartId ? partMap.get(selectedPartId) || null : null;
@@ -350,12 +406,12 @@ export const SimulationCanvas: React.FC<SimulationCanvasProps> = ({
       onPointerDown={handleCanvasPointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
-      onWheel={handleWheel}
+      onPointerLeave={handlePointerUp}
       className="relative h-full w-full overflow-hidden select-none canvas-dot-grid"
       style={{
         backgroundSize: `${22 * zoom}px ${22 * zoom}px`,
         backgroundPosition: `${pan.x}px ${pan.y}px`,
-        cursor: wiringFrom ? 'crosshair' : dragRef.current?.mode === 'pan' ? 'grabbing' : 'grab',
+        cursor: wiringFrom ? 'crosshair' : isPanning ? 'grabbing' : 'grab',
       }}
     >
       {/* Floating Top-Left Pill Toolbar (Uncluttered: Play/Stop, Add +, Reset, More ⋮) */}
@@ -456,7 +512,7 @@ export const SimulationCanvas: React.FC<SimulationCanvasProps> = ({
 
           {moreMenuOpen && (
             <div
-              className="animate-fade-slide-in absolute left-0 top-10 w-52 rounded-xl border py-1.5 z-50"
+              className="animate-fade-slide-in absolute left-0 top-10 w-52 rounded-2xl border py-1.5 z-50"
               style={{
                 backgroundColor: 'var(--bg-elevated)',
                 borderColor: 'var(--border-subtle)',
@@ -513,14 +569,14 @@ export const SimulationCanvas: React.FC<SimulationCanvasProps> = ({
                       setConfirmClear(null);
                       setMoreMenuOpen(false);
                     }}
-                    className="btn-orange flex-1 h-7 rounded-md text-[11px] font-bold"
+                    className="btn-orange flex-1 h-7 rounded-full text-[11px] font-bold"
                   >
                     Confirm {confirmClear === 'wires' ? 'Wires' : 'All'}
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmClear(null)}
-                    className="h-7 px-2 rounded-md text-[11px] hover:bg-[var(--bg-hover)]"
+                    className="h-7 px-2.5 rounded-full text-[11px] hover:bg-[var(--bg-hover)]"
                     style={{ color: 'var(--text-secondary)' }}
                   >
                     No
@@ -615,7 +671,7 @@ export const SimulationCanvas: React.FC<SimulationCanvasProps> = ({
                 onChange={(e) =>
                   onUpdatePartAttrs(selectedPart.id, { value: Math.max(10, Number(e.target.value) || 220) })
                 }
-                className="w-16 h-6 px-1.5 rounded font-mono-code text-[11px] border outline-none"
+                className="w-16 h-6 px-2 rounded-lg font-mono-code text-[11px] border outline-none focus:border-[var(--accent-lime)]"
                 style={{
                   backgroundColor: 'var(--bg-editor)',
                   borderColor: 'var(--border-subtle)',
@@ -1037,22 +1093,46 @@ export const SimulationCanvas: React.FC<SimulationCanvasProps> = ({
         >
           <button
             type="button"
-            onClick={() => setZoom((z) => Number(Math.max(0.4, z - 0.15).toFixed(2)))}
-            className="w-7 h-7 rounded-full flex items-center justify-center hover:bg-[var(--bg-hover)]"
+            onClick={() => {
+              const rect = containerRef.current?.getBoundingClientRect();
+              const nextZoom = Number(Math.max(0.4, zoom * 0.85).toFixed(2));
+              if (rect) {
+                const cx = rect.width / 2;
+                const cy = rect.height / 2;
+                const wx = (cx - pan.x) / zoom;
+                const wy = (cy - pan.y) / zoom;
+                setPan({ x: cx - wx * nextZoom, y: cy - wy * nextZoom });
+              }
+              setZoom(nextZoom);
+            }}
+            className="w-7 h-7 rounded-full flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] active:scale-90"
             style={{ color: 'var(--text-primary)' }}
             title="Zoom Out"
+            aria-label="Zoom Out"
           >
             <ZoomOut className="w-3.5 h-3.5" />
           </button>
-          <span className="font-mono-code text-[10.5px] w-9 text-center tabular-nums" style={{ color: 'var(--text-secondary)' }}>
+          <span className="font-mono-code text-[10.5px] w-10 text-center tabular-nums" style={{ color: 'var(--text-secondary)' }}>
             {Math.round(zoom * 100)}%
           </span>
           <button
             type="button"
-            onClick={() => setZoom((z) => Number(Math.min(2.4, z + 0.15).toFixed(2)))}
-            className="w-7 h-7 rounded-full flex items-center justify-center hover:bg-[var(--bg-hover)]"
+            onClick={() => {
+              const rect = containerRef.current?.getBoundingClientRect();
+              const nextZoom = Number(Math.min(2.8, zoom * 1.18).toFixed(2));
+              if (rect) {
+                const cx = rect.width / 2;
+                const cy = rect.height / 2;
+                const wx = (cx - pan.x) / zoom;
+                const wy = (cy - pan.y) / zoom;
+                setPan({ x: cx - wx * nextZoom, y: cy - wy * nextZoom });
+              }
+              setZoom(nextZoom);
+            }}
+            className="w-7 h-7 rounded-full flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] active:scale-90"
             style={{ color: 'var(--text-primary)' }}
             title="Zoom In"
+            aria-label="Zoom In"
           >
             <ZoomIn className="w-3.5 h-3.5" />
           </button>
@@ -1060,9 +1140,10 @@ export const SimulationCanvas: React.FC<SimulationCanvasProps> = ({
           <button
             type="button"
             onClick={fitToScreen}
-            className="w-7 h-7 rounded-full flex items-center justify-center hover:bg-[var(--bg-hover)]"
+            className="w-7 h-7 rounded-full flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] active:scale-90"
             style={{ color: 'var(--accent-lime)' }}
             title="Fit to Screen"
+            aria-label="Fit to Screen"
           >
             <Maximize2 className="w-3.5 h-3.5" />
           </button>

@@ -199,7 +199,7 @@ export const SerialDrawer: React.FC<SerialDrawerProps> = ({
               <select
                 value={baudRate}
                 onChange={(e) => onBaudChange(Number(e.target.value))}
-                className="h-5 rounded px-1.5 text-[10.5px] font-mono-code border outline-none"
+                className="h-6 rounded-lg px-2 text-[10.5px] font-mono-code border outline-none cursor-pointer"
                 style={{
                   backgroundColor: 'var(--bg-editor)',
                   borderColor: 'var(--border-subtle)',
@@ -219,7 +219,7 @@ export const SerialDrawer: React.FC<SerialDrawerProps> = ({
             <button
               type="button"
               onClick={onClear}
-              className="h-5 px-1.5 rounded flex items-center gap-1 text-[10.5px] hover:bg-[var(--bg-hover)]"
+              className="h-6 px-2 rounded-lg flex items-center gap-1 text-[10.5px] hover:bg-[var(--bg-hover)] transition-colors"
               style={{ color: 'var(--text-secondary)' }}
               title="Clear serial output"
             >
@@ -230,7 +230,7 @@ export const SerialDrawer: React.FC<SerialDrawerProps> = ({
           <button
             type="button"
             onClick={onToggleOpen}
-            className="w-6 h-6 rounded flex items-center justify-center hover:bg-[var(--bg-hover)]"
+            className="w-6 h-6 rounded-full flex items-center justify-center hover:bg-[var(--bg-hover)] transition-colors"
             style={{ color: 'var(--text-secondary)' }}
             aria-label={open ? 'Collapse serial drawer' : 'Expand serial drawer'}
           >
@@ -287,7 +287,7 @@ export const SerialDrawer: React.FC<SerialDrawerProps> = ({
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Send text to Arduino RX (Serial.read())..."
-              className="flex-1 h-7 px-2.5 rounded-md font-mono-code text-[12px] border outline-none"
+              className="flex-1 h-8 px-3 rounded-xl font-mono-code text-[12px] border outline-none focus:border-[var(--accent-lime)] transition-colors"
               style={{
                 backgroundColor: 'var(--bg-editor)',
                 borderColor: 'var(--border-subtle)',
@@ -297,7 +297,8 @@ export const SerialDrawer: React.FC<SerialDrawerProps> = ({
             <button
               type="submit"
               disabled={!running}
-              className="btn-lime h-7 px-3 rounded-md flex items-center gap-1.5 text-[11.5px] font-bold disabled:opacity-40"
+              title={running ? 'Send message to Arduino RX' : 'Start simulation first to send serial data'}
+              className="btn-lime h-8 px-3.5 rounded-full flex items-center gap-1.5 text-[11.5px] font-bold disabled:opacity-40"
             >
               <Send className="w-3 h-3" />
               Send
@@ -321,7 +322,7 @@ export const SerialDrawer: React.FC<SerialDrawerProps> = ({
               ) : (
                 chartData.paths.map((p) => (
                   <div key={p.key} className="flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-xs" style={{ backgroundColor: p.color }} />
+                    <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: p.color }} />
                     <span style={{ color: 'var(--text-secondary)' }}>{p.key}:</span>
                     <span className="font-bold" style={{ color: 'var(--text-primary)' }}>
                       {Number.isInteger(p.latest) ? p.latest : p.latest.toFixed(1)}
@@ -339,7 +340,7 @@ export const SerialDrawer: React.FC<SerialDrawerProps> = ({
 
           {/* Chart */}
           <div
-            className="flex-1 rounded-lg border relative overflow-hidden"
+            className="flex-1 rounded-xl border relative overflow-hidden"
             style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-editor)' }}
           >
             <svg viewBox="0 0 800 136" preserveAspectRatio="none" className="w-full h-full">

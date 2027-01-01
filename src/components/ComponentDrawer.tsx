@@ -44,7 +44,8 @@ export const ComponentDrawer: React.FC<ComponentDrawerProps> = ({
 
   return (
     <div
-      className="animate-drawer-in absolute top-3 right-3 bottom-3 w-[310px] max-w-[calc(100%-24px)] rounded-xl border flex flex-col overflow-hidden z-40"
+      data-component-drawer="true"
+      className="animate-drawer-in absolute top-3 right-3 bottom-3 w-[310px] max-w-[calc(100%-24px)] rounded-2xl border flex flex-col overflow-hidden z-40"
       style={{
         backgroundColor: 'var(--bg-panel)',
         borderColor: 'var(--border-subtle)',
@@ -53,7 +54,7 @@ export const ComponentDrawer: React.FC<ComponentDrawerProps> = ({
     >
       {/* Header */}
       <div
-        className="px-3.5 py-2.5 flex items-center justify-between border-b shrink-0"
+        className="px-4 py-3 flex items-center justify-between border-b shrink-0"
         style={{ borderColor: 'var(--border-subtle)' }}
       >
         <div>
@@ -61,13 +62,13 @@ export const ComponentDrawer: React.FC<ComponentDrawerProps> = ({
             Component Library
           </h3>
           <p className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>
-            Click any part to drop it on canvas
+            Click + to add any part to canvas
           </p>
         </div>
         <button
           type="button"
           onClick={onClose}
-          className="w-7 h-7 rounded-md flex items-center justify-center hover:bg-[var(--bg-hover)]"
+          className="w-7 h-7 rounded-full flex items-center justify-center hover:bg-[var(--bg-hover)] transition-colors"
           style={{ color: 'var(--text-secondary)' }}
           aria-label="Close component drawer"
         >
@@ -76,9 +77,9 @@ export const ComponentDrawer: React.FC<ComponentDrawerProps> = ({
       </div>
 
       {/* Search */}
-      <div className="p-2.5 border-b shrink-0" style={{ borderColor: 'var(--border-subtle)' }}>
+      <div className="p-3 border-b shrink-0" style={{ borderColor: 'var(--border-subtle)' }}>
         <div
-          className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border"
+          className="flex items-center gap-2 px-3 py-1.5 rounded-xl border"
           style={{
             backgroundColor: 'var(--bg-editor)',
             borderColor: 'var(--border-subtle)',
@@ -98,6 +99,8 @@ export const ComponentDrawer: React.FC<ComponentDrawerProps> = ({
             <button
               type="button"
               onClick={() => setQuery('')}
+              aria-label="Clear search"
+              className="rounded-full p-0.5 hover:bg-[var(--bg-hover)]"
               style={{ color: 'var(--text-muted)' }}
             >
               <X className="w-3 h-3" />
@@ -114,7 +117,7 @@ export const ComponentDrawer: React.FC<ComponentDrawerProps> = ({
                 key={cat.id}
                 type="button"
                 onClick={() => setCategory(cat.id)}
-                className="px-2 py-0.5 rounded text-[10.5px] font-medium transition-colors"
+                className="px-2.5 py-0.5 rounded-full text-[10.5px] font-medium transition-colors"
                 style={{
                   backgroundColor: active ? 'var(--accent-lime)' : 'var(--bg-editor)',
                   color: active ? 'var(--accent-lime-ink)' : 'var(--text-secondary)',
@@ -129,7 +132,7 @@ export const ComponentDrawer: React.FC<ComponentDrawerProps> = ({
       </div>
 
       {/* Component list */}
-      <div className="flex-1 overflow-y-auto p-2.5 space-y-2">
+      <div className="flex-1 overflow-y-auto p-3 space-y-2">
         {items.length === 0 ? (
           <div className="py-10 text-center text-[12px]" style={{ color: 'var(--text-muted)' }}>
             No components match &ldquo;{query}&rdquo;
@@ -138,7 +141,7 @@ export const ComponentDrawer: React.FC<ComponentDrawerProps> = ({
           items.map((item) => (
             <div
               key={item.type}
-              className="group rounded-lg border p-2.5 transition-all hover:border-[var(--accent-lime)]"
+              className="group rounded-xl border p-3 transition-all hover:border-[var(--accent-lime)]"
               style={{
                 backgroundColor: 'var(--bg-editor)',
                 borderColor: 'var(--border-subtle)',
@@ -146,12 +149,12 @@ export const ComponentDrawer: React.FC<ComponentDrawerProps> = ({
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-1.5 flex-wrap">
                     <span className="text-[12.5px] font-semibold" style={{ color: 'var(--text-primary)' }}>
                       {item.name}
                     </span>
                     <span
-                      className="text-[9.5px] font-mono-code uppercase px-1.5 py-0.5 rounded"
+                      className="text-[9.5px] font-mono-code uppercase px-1.5 py-0.5 rounded-full"
                       style={{ backgroundColor: 'var(--bg-panel)', color: 'var(--text-muted)' }}
                     >
                       {item.category}
@@ -169,8 +172,9 @@ export const ComponentDrawer: React.FC<ComponentDrawerProps> = ({
                       item.type === 'led' ? { color: ledColor } : item.defaultAttrs
                     )
                   }
-                  className="btn-lime w-7 h-7 rounded-md shrink-0 flex items-center justify-center"
+                  className="btn-lime w-7 h-7 rounded-full shrink-0 flex items-center justify-center"
                   title={`Add ${item.name}`}
+                  aria-label={`Add ${item.name}`}
                 >
                   <Plus className="w-4 h-4" strokeWidth={2.6} />
                 </button>
@@ -178,7 +182,7 @@ export const ComponentDrawer: React.FC<ComponentDrawerProps> = ({
 
               {/* Quick color selector for standard LED */}
               {item.type === 'led' && (
-                <div className="flex items-center gap-1.5 mt-2 pt-2 border-t" style={{ borderColor: 'var(--border-subtle)' }}>
+                <div className="flex items-center gap-1.5 mt-2.5 pt-2 border-t" style={{ borderColor: 'var(--border-subtle)' }}>
                   <span className="text-[10px]" style={{ color: 'var(--text-muted)' }}>Color:</span>
                   {LED_QUICK_COLORS.map((c) => (
                     <button
@@ -186,6 +190,7 @@ export const ComponentDrawer: React.FC<ComponentDrawerProps> = ({
                       type="button"
                       onClick={() => setLedColor(c.id)}
                       title={c.label}
+                      aria-label={`${c.label} LED`}
                       className="w-4 h-4 rounded-full transition-transform hover:scale-110"
                       style={{
                         backgroundColor: c.hex,

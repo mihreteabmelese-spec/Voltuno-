@@ -17,8 +17,6 @@ import { TopNavbar } from './components/TopNavbar';
 import { CodeEditorPane } from './components/CodeEditorPane';
 import { SimulationCanvas } from './components/SimulationCanvas';
 import { SerialDrawer } from './components/SerialDrawer';
-import { DocsModal } from './components/DocsModal';
-import { DeveloperModal } from './components/DeveloperModal';
 
 const STORAGE_KEY = 'voltuno_workspace_v1';
 const THEME_KEY = 'voltuno_theme_v1';
@@ -134,10 +132,9 @@ export default function App() {
   const [serialOpen, setSerialOpen] = useState(true);
   const [serialHeight] = useState(168);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [docsOpen, setDocsOpen] = useState(false);
-  const [devOpen, setDevOpen] = useState(false);
   const [muted, setMuted] = useState(true);
   const [baudRate, setBaudRate] = useState(9600);
+  const [fitTrigger, setFitTrigger] = useState(0);
 
   // Simulation runtime state
   const [snapshot, setSnapshot] = useState<SimulationSnapshot>(INITIAL_SNAPSHOT);
@@ -205,8 +202,6 @@ export default function App() {
         e.preventDefault();
         handleSaveLocal();
       } else if (e.key === 'Escape') {
-        setDocsOpen(false);
-        setDevOpen(false);
         setDrawerOpen(false);
       }
     };
@@ -239,6 +234,7 @@ export default function App() {
     setTemplateId(tpl.id);
     setCode(tpl.code);
     setDiagram(structuredClone(tpl.diagram));
+    setFitTrigger((n) => n + 1);
     setUnsaved(false);
     showToast(`Loaded template: ${tpl.name}`);
   };
@@ -442,8 +438,6 @@ export default function App() {
           showToast('Exported diagram.json');
         }}
         onShare={handleShare}
-        onOpenDocs={() => setDocsOpen(true)}
-        onOpenDeveloper={() => setDevOpen(true)}
         theme={theme}
         onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
         unsaved={unsaved}
@@ -518,6 +512,7 @@ export default function App() {
               onPartInputChange={handlePartInputChange}
               drawerOpen={drawerOpen}
               onToggleDrawer={setDrawerOpen}
+              fitTrigger={fitTrigger}
             />
           </div>
 
@@ -540,7 +535,7 @@ export default function App() {
         </div>
       </main>
 
-      {/* Subtle clickable credit visible on mobile viewports where navbar badge hides */}
+      {/* Static creator credit visible on mobile viewports where navbar badge hides */}
       <footer
         className="sm:hidden h-7 shrink-0 px-3 border-t flex items-center justify-center select-none"
         style={{
@@ -548,22 +543,14 @@ export default function App() {
           borderColor: 'var(--border-subtle)',
         }}
       >
-        <button
-          type="button"
-          onClick={() => setDevOpen(true)}
+        <div
           className="inline-flex items-center gap-1.5 text-[10.5px] font-medium"
           style={{ color: 'var(--text-primary)' }}
         >
           <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: 'var(--accent-lime)' }} />
-          <span>Built by Midaso Edasa</span>
-        </button>
+          <span>Built by Midaso Edasa Busho</span>
+        </div>
       </footer>
-
-      {/* Pinout Guide / Docs Modal */}
-      <DocsModal open={docsOpen} onClose={() => setDocsOpen(false)} />
-
-      {/* About the Developer Modal */}
-      <DeveloperModal open={devOpen} onClose={() => setDevOpen(false)} />
 
       {/* Toast Notification */}
       {toast && (
