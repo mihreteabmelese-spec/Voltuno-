@@ -118,6 +118,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const [phaseIdx, setPhaseIdx] = useState(0);
   const [autoCycle, setAutoCycle] = useState(true);
   const [previewScale, setPreviewScale] = useState(0.86);
+  const [photoError, setPhotoError] = useState(false);
 
   const trafficTemplate = useMemo(
     () => STARTER_TEMPLATES.find((t) => t.id === 'traffic-light') ?? STARTER_TEMPLATES[0],
@@ -617,49 +618,71 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 }}
               >
                 {/* Builder Identity & Bio */}
-                <div className="p-6 sm:p-8 md:p-10 space-y-6">
-                  <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5">
+                <div className="p-6 sm:p-8 md:p-10">
+                  <div className="flex flex-col md:flex-row items-center md:items-start gap-6 md:gap-9">
                     <div
-                      className="w-14 h-14 rounded-2xl flex items-center justify-center font-mono-code text-[19px] font-extrabold shrink-0"
+                      className="group relative w-40 h-48 sm:w-44 sm:h-52 md:w-48 md:h-56 rounded-2xl overflow-hidden shrink-0 border transition-all duration-200 hover:border-[#CCFF00] hover:ring-2 hover:ring-[#CCFF00]/45 hover:shadow-[0_0_28px_rgba(204,255,0,0.22)]"
                       style={{
-                        backgroundColor: 'var(--accent-lime)',
-                        color: 'var(--accent-lime-ink)',
+                        borderColor: 'var(--border-subtle)',
+                        backgroundColor: 'var(--bg-editor)',
                       }}
                     >
-                      ME
+                      {!photoError ? (
+                        <img
+                          src="https://res.cloudinary.com/z2zsqkap/image/upload/v1798816930/photo_2027-01-01_18-19-21_daiejr.jpg"
+                          alt="Midaso Edasa Busho — Computer Engineering & Robotics Enthusiast"
+                          loading="lazy"
+                          referrerPolicy="no-referrer"
+                          onError={() => setPhotoError(true)}
+                          className="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
+                        />
+                      ) : (
+                        <div
+                          className="w-full h-full flex items-center justify-center font-mono-code text-[32px] font-extrabold"
+                          style={{
+                            backgroundColor: 'var(--accent-lime)',
+                            color: 'var(--accent-lime-ink)',
+                          }}
+                        >
+                          ME
+                        </div>
+                      )}
                     </div>
-                    <div className="space-y-1">
+
+                    <div className="flex-1 space-y-4 text-center md:text-left">
+                      <div className="space-y-1">
+                        <p
+                          className="font-mono-code text-[11.5px] font-semibold tracking-[0.12em] uppercase"
+                          style={{ color: 'var(--accent-lime)' }}
+                        >
+                          ABOUT THE DEVELOPER
+                        </p>
+                        <h2 className="text-[22px] sm:text-[26px] font-extrabold tracking-tight">
+                          MIDASO EDASA BUSHO
+                        </h2>
+                        <p
+                          className="text-[14.5px] font-medium"
+                          style={{ color: 'var(--text-secondary)' }}
+                        >
+                          Computer Engineering &amp; Robotics Enthusiast • Builder of VoltUno
+                        </p>
+                      </div>
+
                       <p
-                        className="font-mono-code text-[11.5px] font-semibold tracking-[0.12em] uppercase"
-                        style={{ color: 'var(--accent-lime)' }}
-                      >
-                        ABOUT THE DEVELOPER
-                      </p>
-                      <h2 className="text-[22px] sm:text-[26px] font-extrabold tracking-tight">
-                        MIDASO EDASA BUSHO
-                      </h2>
-                      <p
-                        className="text-[14.5px] font-medium"
+                        className="text-[15.5px] sm:text-[16.5px] leading-[1.75] max-w-3xl mx-auto md:mx-0 text-left"
                         style={{ color: 'var(--text-secondary)' }}
                       >
-                        Computer Engineering &amp; Robotics Enthusiast • Builder of VoltUno
+                        I am a driven STEM student and aspiring Computer Engineer with hands-on
+                        experience in electronics tinkering, algorithmic problem-solving, and practical
+                        machine learning. Selected in the top 0.1% out of 17,000+ national applicants
+                        for Ethiopia’s elite Information Network Security Agency (INSA) drone and
+                        programming training, I thrive at the intersection of hardware and software.
+                        My goal is to bridge low-cost hardware crafting with intelligent software
+                        systems—building accessible tools that empower local communities and solve
+                        real-world engineering challenges.
                       </p>
                     </div>
                   </div>
-
-                  <p
-                    className="text-[15.5px] sm:text-[16.5px] leading-[1.75] max-w-4xl"
-                    style={{ color: 'var(--text-secondary)' }}
-                  >
-                    I am a driven STEM student and aspiring Computer Engineer with hands-on
-                    experience in electronics tinkering, algorithmic problem-solving, and practical
-                    machine learning. Selected in the top 0.1% out of 17,000+ national applicants for
-                    Ethiopia’s elite Information Network Security Agency (INSA) drone and
-                    programming training, I thrive at the intersection of hardware and software. My
-                    goal is to bridge low-cost hardware crafting with intelligent software
-                    systems—building accessible tools that empower local communities and solve
-                    real-world engineering challenges.
-                  </p>
                 </div>
 
                 {/* 4 Achievement Stat Blocks (Hairline Divided Grid — No Nested Box Cards) */}
