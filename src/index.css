@@ -5,28 +5,30 @@
   --bg-canvas: #050505;
   --bg-grid-dot: #1f1f1f;
   --bg-panel: #111111;
-  --bg-editor: #161616;
-  --bg-elevated: #1b1b1b;
-  --bg-hover: #222222;
+  --bg-editor: #0E1014;
+  --bg-elevated: #17191f;
+  --bg-hover: #1f222a;
   --border-subtle: #262626;
   --border-strong: #3a3a3a;
   --text-primary: #FFFCFC;
-  --text-secondary: #a8a8a8;
-  --text-muted: #6e6e6e;
+  --text-secondary: #b4b4bc;
+  --text-muted: #71717a;
   --accent-lime: #CCFF00;
   --accent-lime-hover: #D0FF00;
   --accent-lime-ink: #050505;
   --accent-orange: #E03B16;
   --accent-orange-hover: #f24a24;
   --accent-orange-ink: #FFFCFC;
-  --code-keyword: #CCFF00;
-  --code-type: #5cd6ff;
-  --code-function: #ffd166;
-  --code-string: #ff8f6b;
-  --code-number: #c49cff;
-  --code-comment: #687076;
-  --code-preproc: #E03B16;
-  --code-const: #7ef29a;
+  --code-gutter: #52525B;
+  --code-active-line: rgba(125, 211, 252, 0.055);
+  --code-keyword: #7DD3FC;
+  --code-type: #7DD3FC;
+  --code-function: #CCFF00;
+  --code-string: #FDBA74;
+  --code-number: #FDBA74;
+  --code-comment: #6B7280;
+  --code-preproc: #C4B5FD;
+  --code-const: #86EFAC;
   --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 0 1px #262626;
 }
 
@@ -34,7 +36,7 @@
   --bg-canvas: #f1f3f5;
   --bg-grid-dot: #cfd4da;
   --bg-panel: #ffffff;
-  --bg-editor: #f8f9fa;
+  --bg-editor: #f8fafc;
   --bg-elevated: #ffffff;
   --bg-hover: #eceff2;
   --border-subtle: #d9dee3;
@@ -48,14 +50,16 @@
   --accent-orange: #E03B16;
   --accent-orange-hover: #c93211;
   --accent-orange-ink: #FFFCFC;
-  --code-keyword: #5c7a00;
-  --code-type: #0369a1;
-  --code-function: #b45309;
-  --code-string: #c2410c;
-  --code-number: #6d28d9;
-  --code-comment: #6b7280;
-  --code-preproc: #E03B16;
-  --code-const: #15803d;
+  --code-gutter: #94A3B8;
+  --code-active-line: rgba(15, 23, 42, 0.045);
+  --code-keyword: #0284C7;
+  --code-type: #0284C7;
+  --code-function: #4D7C0F;
+  --code-string: #C2410C;
+  --code-number: #C2410C;
+  --code-comment: #6B7280;
+  --code-preproc: #6D28D9;
+  --code-const: #047857;
   --shadow-float: 0 10px 28px rgba(15, 17, 21, 0.12), 0 0 0 1px #d9dee3;
 }
 
@@ -72,12 +76,13 @@ body,
   overflow: hidden;
   background-color: var(--bg-canvas);
   color: var(--text-primary);
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 .font-mono-code {
-  font-family: Consolas, 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 /* Canvas dot grid */
@@ -87,26 +92,31 @@ body,
 }
 
 /* Custom slim scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
 ::-webkit-scrollbar-thumb {
-  background: var(--border-strong);
+  background: rgba(113, 113, 122, 0.42);
   border-radius: 999px;
-  border: 2px solid transparent;
-  background-clip: padding-box;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--text-muted);
-  border: 2px solid transparent;
-  background-clip: padding-box;
+  background: rgba(161, 161, 170, 0.72);
 }
 
 /* Animations */
@@ -248,6 +258,18 @@ body,
 }
 
 /* Transparent caret editor overlay alignment */
+.code-editor-layer {
+  font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+  letter-spacing: 0;
+  word-spacing: 0;
+  tab-size: 2;
+  white-space: pre;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
 .code-editor-textarea {
   caret-color: var(--accent-lime);
   color: transparent;
@@ -256,7 +278,7 @@ body,
 }
 
 .code-editor-textarea::selection {
-  background: rgba(204, 255, 0, 0.25);
+  background: rgba(204, 255, 0, 0.24);
   -webkit-text-fill-color: transparent;
 }
 

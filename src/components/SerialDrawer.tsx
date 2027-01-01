@@ -123,14 +123,14 @@ export const SerialDrawer: React.FC<SerialDrawerProps> = ({
     <section
       className="shrink-0 flex flex-col border-t transition-all duration-200"
       style={{
-        height: open ? height : 34,
+        height: open ? height : 38,
         backgroundColor: 'var(--bg-panel)',
         borderColor: 'var(--border-subtle)',
       }}
     >
       {/* Header Bar */}
       <div
-        className="h-[34px] shrink-0 px-3 flex items-center justify-between gap-2 border-b select-none"
+        className="h-[38px] shrink-0 px-3 flex items-center justify-between gap-2 border-b select-none"
         style={{
           borderColor: open ? 'var(--border-subtle)' : 'transparent',
           backgroundColor: 'var(--bg-panel)',
@@ -143,7 +143,7 @@ export const SerialDrawer: React.FC<SerialDrawerProps> = ({
               setTab('monitor');
               if (!open) onToggleOpen();
             }}
-            className="h-full px-2.5 flex items-center gap-1.5 text-[11.5px] font-semibold border-b-2 transition-colors"
+            className="h-full px-3 flex items-center gap-1.5 text-[13px] font-medium border-b-2 transition-colors"
             style={{
               borderColor: open && tab === 'monitor' ? 'var(--accent-lime)' : 'transparent',
               color: open && tab === 'monitor' ? 'var(--text-primary)' : 'var(--text-secondary)',
@@ -153,7 +153,7 @@ export const SerialDrawer: React.FC<SerialDrawerProps> = ({
             Serial Monitor
             {entries.length > 0 && (
               <span
-                className="font-mono-code text-[9.5px] px-1 rounded"
+                className="font-mono-code text-[11px] px-1.5 rounded-full"
                 style={{ backgroundColor: 'var(--bg-editor)', color: 'var(--text-muted)' }}
               >
                 {entries.length}
@@ -167,7 +167,7 @@ export const SerialDrawer: React.FC<SerialDrawerProps> = ({
               setTab('plotter');
               if (!open) onToggleOpen();
             }}
-            className="h-full px-2.5 flex items-center gap-1.5 text-[11.5px] font-semibold border-b-2 transition-colors"
+            className="h-full px-3 flex items-center gap-1.5 text-[13px] font-medium border-b-2 transition-colors"
             style={{
               borderColor: open && tab === 'plotter' ? 'var(--accent-lime)' : 'transparent',
               color: open && tab === 'plotter' ? 'var(--text-primary)' : 'var(--text-secondary)',
@@ -242,9 +242,9 @@ export const SerialDrawer: React.FC<SerialDrawerProps> = ({
       {/* Body */}
       {open && tab === 'monitor' && (
         <div className="flex-1 flex flex-col min-h-0" style={{ backgroundColor: 'var(--bg-canvas)' }}>
-          <div className="flex-1 overflow-y-auto px-3 py-2 font-mono-code text-[12px] leading-relaxed">
+          <div className="flex-1 overflow-y-auto px-4 py-2.5 font-mono-code text-[13px] leading-relaxed">
             {entries.length === 0 ? (
-              <div className="h-full flex items-center justify-center text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+              <div className="h-full flex items-center justify-center text-[13px]" style={{ color: 'var(--text-muted)' }}>
                 {running ? 'Waiting for Serial.print() output...' : 'Press Play to start simulation and view Serial Monitor output.'}
               </div>
             ) : (
@@ -258,9 +258,9 @@ export const SerialDrawer: React.FC<SerialDrawerProps> = ({
                         ? 'var(--text-muted)'
                         : 'var(--text-primary)';
                 return (
-                  <div key={entry.id} className="flex items-start gap-2 whitespace-pre-wrap break-all">
+                  <div key={entry.id} className="flex items-start gap-2.5 whitespace-pre-wrap break-all">
                     {showTimestamps && (
-                      <span className="shrink-0 select-none text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+                      <span className="shrink-0 select-none text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
                         [{formatMs(entry.timestamp)}]
                       </span>
                     )}
@@ -287,7 +287,7 @@ export const SerialDrawer: React.FC<SerialDrawerProps> = ({
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Send text to Arduino RX (Serial.read())..."
-              className="flex-1 h-8 px-3 rounded-xl font-mono-code text-[12px] border outline-none focus:border-[var(--accent-lime)] transition-colors"
+              className="flex-1 h-9 px-3.5 rounded-xl font-mono-code text-[13px] border outline-none focus:border-[var(--accent-lime)] transition-colors"
               style={{
                 backgroundColor: 'var(--bg-editor)',
                 borderColor: 'var(--border-subtle)',
@@ -298,7 +298,7 @@ export const SerialDrawer: React.FC<SerialDrawerProps> = ({
               type="submit"
               disabled={!running}
               title={running ? 'Send message to Arduino RX' : 'Start simulation first to send serial data'}
-              className="btn-lime h-8 px-3.5 rounded-full flex items-center gap-1.5 text-[11.5px] font-bold disabled:opacity-40"
+              className="btn-lime h-9 px-4 rounded-full flex items-center gap-1.5 text-[13px] font-bold disabled:opacity-40"
             >
               <Send className="w-3 h-3" />
               Send

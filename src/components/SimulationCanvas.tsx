@@ -958,12 +958,12 @@ export const SimulationCanvas: React.FC<SimulationCanvasProps> = ({
 
             const title = hoveredPin.label;
             const sub = hoveredPin.isUno ? `${capability} · ${stateStr}` : 'Click to connect wire';
-            const boxW = Math.max(118, Math.max(title.length * 7.2, sub.length * 5.6) + 22);
-            const boxH = hoveredPin.isUno ? 34 : 22;
+            const boxW = Math.max(132, Math.max(title.length * 8.2, sub.length * 6.3) + 26);
+            const boxH = hoveredPin.isUno ? 38 : 26;
 
             return (
               <g
-                transform={`translate(${hoveredPin.x}, ${hoveredPin.y - (hoveredPin.isUno ? 24 : 18)})`}
+                transform={`translate(${hoveredPin.x}, ${hoveredPin.y - (hoveredPin.isUno ? 27 : 20)})`}
                 style={{ pointerEvents: 'none' }}
               >
                 <rect
@@ -971,7 +971,7 @@ export const SimulationCanvas: React.FC<SimulationCanvasProps> = ({
                   y={-boxH / 2 - 4}
                   width={boxW}
                   height={boxH}
-                  rx="6"
+                  rx="8"
                   fill="#050505"
                   fillOpacity="0.96"
                   stroke={accent}
@@ -982,8 +982,8 @@ export const SimulationCanvas: React.FC<SimulationCanvasProps> = ({
                   y={hoveredPin.isUno ? -7 : 0}
                   textAnchor="middle"
                   fill="#FFFCFC"
-                  fontSize="10"
-                  fontFamily="Consolas, monospace"
+                  fontSize="11.5"
+                  fontFamily="'JetBrains Mono', 'Fira Code', monospace"
                   fontWeight="700"
                 >
                   {title}
@@ -991,11 +991,11 @@ export const SimulationCanvas: React.FC<SimulationCanvasProps> = ({
                 {hoveredPin.isUno && (
                   <text
                     x="0"
-                    y="6"
+                    y="8"
                     textAnchor="middle"
                     fill={accent}
-                    fontSize="8.5"
-                    fontFamily="Consolas, monospace"
+                    fontSize="9.5"
+                    fontFamily="'JetBrains Mono', 'Fira Code', monospace"
                     fontWeight="600"
                   >
                     {sub}

@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
   Copy,
@@ -34,6 +34,22 @@ interface CodeEditorPaneProps {
 
 type EditorTab = 'sketch' | 'diagram' | 'libs';
 
+const FONT_SIZE_KEY = 'voltuno_editor_fontsize_v1';
+const DEFAULT_FONT_SIZE = 14.5;
+const MIN_FONT_SIZE = 11.5;
+const MAX_FONT_SIZE = 22.5;
+const EDITOR_PAD = 16;
+
+const AUTO_CLOSE_PAIRS: Record<string, string> = {
+  '(': ')',
+  '{': '}',
+  '[': ']',
+  '"': '"',
+  "'": "'",
+};
+
+const CLOSING_CHARS = new Set(Object.values(AUTO_CLOSE_PAIRS));
+
 const TOKEN_COLOR: Record<string, string> = {
   plain: 'var(--text-primary)',
   comment: 'var(--code-comment)',
@@ -45,6 +61,15 @@ const TOKEN_COLOR: Record<string, string> = {
   preproc: 'var(--code-preproc)',
   const: 'var(--code-const)',
 };
+
+function getLineNumberFromCaret(text: string, caret: number): number {
+  let line = 1;
+  const limit = Math.min(caret, text.length);
+  for (let i = 0; i < limit; i++) {
+    if (text.charCodeAt(i) === 10) line++;
+  }
+  return line;
+}
 
 export const CodeEditorPane: React.FC<CodeEditorPaneProps> = ({
   code,
@@ -66,10 +91,33 @@ export const CodeEditorPane: React.FC<CodeEditorPaneProps> = ({
   const [diagramError, setDiagramError] = useState<string | null>(null);
   const [suggestions, setSuggestions] = useState<AutocompleteSuggestion[]>([]);
   const [selectedSug, setSelectedSug] = useState(0);
+  const [activeLine, setActiveLine] = useState<number>(1);
+  const [editorFocused, setEditorFocused] = useState(false);
+  const [fontSize, setFontSize] = useState<number>(() => {
+    try {
+      const raw = Number(window.localStorage.getItem(FONT_SIZE_KEY));
+      if (Number.isFinite(raw) && raw >= MIN_FONT_SIZE && raw <= MAX_FONT_SIZE) {
+        return raw;
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return DEFAULT_FONT_SIZE;
+  });
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const highlightRef = useRef<HTMLPreElement>(null);
   const gutterRef = useRef<HTMLDivElement>(null);
+
+  const lineHeightPx = Math.round(fontSize * 1.65);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(FONT_SIZE_KEY, String(fontSize));
+    } catch {
+      // noop
+    }
+  }, [fontSize]);
 
   const diagramText = useMemo(() => JSON.stringify(diagram, null, 2), [diagram]);
   const currentCode = activeTab === 'diagram' ? (diagramEditing ? diagramDraft : diagramText) : code;
@@ -102,6 +150,22 @@ export const CodeEditorPane: React.FC<CodeEditorPaneProps> = ({
     }
   };
 
+  const syncActiveLine = (ta: HTMLTextAreaElement | null) => {
+    if (!ta) return;
+    setActiveLine(getLineNumberFromCaret(ta.value, ta.selectionStart));
+  };
+
+  const setSelectionAfterRender = (start: number, end: number = start) => {
+    window.requestAnimationFrame(() => {
+      const ta = textareaRef.current;
+      if (!ta) return;
+      ta.focus();
+      ta.setSelectionRange(start, end);
+      syncActiveLine(ta);
+      syncScroll();
+    });
+  };
+
   const updateAutocomplete = (value: string, caret: number) => {
     const before = value.slice(0, caret);
     const match = before.match(/([A-Za-z_][A-Za-z0-9_.]*)$/);
@@ -129,13 +193,15 @@ export const CodeEditorPane: React.FC<CodeEditorPaneProps> = ({
     const replaced = before.replace(/([A-Za-z_][A-Za-z0-9_.]*)$/, sug.insertText);
     onCodeChange(replaced + after);
     setSuggestions([]);
-    window.requestAnimationFrame(() => {
-      ta.focus();
-      ta.setSelectionRange(replaced.length, replaced.length);
-    });
+    setSelectionAfterRender(replaced.length);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    const ta = e.currentTarget;
+    const start = ta.selectionStart;
+    const end = ta.selectionEnd;
+
+    // 1. Autocomplete navigation
     if (suggestions.length > 0) {
       if (e.key === 'ArrowDown') {
         e.preventDefault();
@@ -159,19 +225,87 @@ export const CodeEditorPane: React.FC<CodeEditorPaneProps> = ({
       }
     }
 
-    if (e.key === 'Tab') {
+    // 2. Manual autocomplete trigger
+    if ((e.ctrlKey || e.metaKey) && e.code === 'Space') {
       e.preventDefault();
-      const ta = e.currentTarget;
-      const start = ta.selectionStart;
-      const end = ta.selectionEnd;
+      updateAutocomplete(code, start);
+      return;
+    }
+
+    // 3. Tab key inserts 2 spaces (or indents selection)
+    if (e.key === 'Tab' && !e.shiftKey) {
+      e.preventDefault();
       const next = `${code.slice(0, start)}  ${code.slice(end)}`;
       onCodeChange(next);
-      window.requestAnimationFrame(() => {
-        ta.setSelectionRange(start + 2, start + 2);
-      });
-    } else if ((e.ctrlKey || e.metaKey) && e.code === 'Space') {
-      e.preventDefault();
-      updateAutocomplete(code, e.currentTarget.selectionStart);
+      setSelectionAfterRender(start + 2);
+      return;
+    }
+
+    // 4. Smart Enter indentation (and auto-expand inside {})
+    if (e.key === 'Enter' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      const lineStart = code.lastIndexOf('\n', start - 1) + 1;
+      const currentLine = code.slice(lineStart, start);
+      const baseIndent = currentLine.match(/^[ \t]*/)?.[0] || '';
+      const prevChar = code[start - 1];
+      const nextChar = code[end];
+
+      if (prevChar === '{' && nextChar === '}') {
+        e.preventDefault();
+        const insert = `\n${baseIndent}  \n${baseIndent}`;
+        onCodeChange(`${code.slice(0, start)}${insert}${code.slice(end)}`);
+        setSelectionAfterRender(start + 1 + baseIndent.length + 2);
+        return;
+      }
+
+      if (prevChar === '{') {
+        e.preventDefault();
+        const insert = `\n${baseIndent}  `;
+        onCodeChange(`${code.slice(0, start)}${insert}${code.slice(end)}`);
+        setSelectionAfterRender(start + insert.length);
+        return;
+      }
+
+      if (baseIndent.length > 0) {
+        e.preventDefault();
+        const insert = `\n${baseIndent}`;
+        onCodeChange(`${code.slice(0, start)}${insert}${code.slice(end)}`);
+        setSelectionAfterRender(start + insert.length);
+        return;
+      }
+    }
+
+    // 5. Backspace removes empty matching pair
+    if (e.key === 'Backspace' && start === end && start > 0) {
+      const prevChar = code[start - 1];
+      const nextChar = code[start];
+      if (AUTO_CLOSE_PAIRS[prevChar] && AUTO_CLOSE_PAIRS[prevChar] === nextChar) {
+        e.preventDefault();
+        onCodeChange(`${code.slice(0, start - 1)}${code.slice(start + 1)}`);
+        setSelectionAfterRender(start - 1);
+        return;
+      }
+    }
+
+    // 6. Auto-closing brackets / quotes & skip-over
+    if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+      const nextChar = code[end];
+      if (start === end && CLOSING_CHARS.has(e.key) && nextChar === e.key) {
+        e.preventDefault();
+        setSelectionAfterRender(start + 1);
+        return;
+      }
+      const closeChar = AUTO_CLOSE_PAIRS[e.key];
+      if (closeChar) {
+        e.preventDefault();
+        if (start !== end) {
+          const selected = code.slice(start, end);
+          onCodeChange(`${code.slice(0, start)}${e.key}${selected}${closeChar}${code.slice(end)}`);
+          setSelectionAfterRender(start + 1, end + 1);
+        } else {
+          onCodeChange(`${code.slice(0, start)}${e.key}${closeChar}${code.slice(end)}`);
+          setSelectionAfterRender(start + 1);
+        }
+      }
     }
   };
 
@@ -219,6 +353,13 @@ export const CodeEditorPane: React.FC<CodeEditorPaneProps> = ({
     }
   };
 
+  const adjustFontSize = (delta: number) => {
+    setFontSize((prev) => {
+      const next = Math.max(MIN_FONT_SIZE, Math.min(MAX_FONT_SIZE, Number((prev + delta).toFixed(1))));
+      return next;
+    });
+  };
+
   return (
     <section
       className="h-full flex flex-col min-w-0 border-r"
@@ -229,18 +370,18 @@ export const CodeEditorPane: React.FC<CodeEditorPaneProps> = ({
     >
       {/* Tabs + Editor Toolbar */}
       <div
-        className="h-9 shrink-0 flex items-center justify-between border-b pr-2"
+        className="h-11 shrink-0 flex items-center justify-between border-b pr-2.5"
         style={{
           backgroundColor: 'var(--bg-panel)',
           borderColor: 'var(--border-subtle)',
         }}
       >
         {/* File Tabs */}
-        <div className="flex items-center h-full overflow-x-auto no-scrollbar">
+        <div className="flex items-center h-full overflow-x-auto">
           {[
             { id: 'sketch' as const, label: 'sketch.ino', icon: Sparkles },
             { id: 'diagram' as const, label: 'diagram.json', icon: FileJson },
-            { id: 'libs' as const, label: 'Library Manager', icon: Package },
+            { id: 'libs' as const, label: 'Libraries', icon: Package },
           ].map((t) => {
             const active = activeTab === t.id;
             const Icon = t.icon;
@@ -254,7 +395,7 @@ export const CodeEditorPane: React.FC<CodeEditorPaneProps> = ({
                     setDiagramDraft(diagramText);
                   }
                 }}
-                className="h-full px-3 flex items-center gap-1.5 text-[12px] font-medium whitespace-nowrap border-b-2 transition-colors"
+                className="h-full px-3.5 flex items-center gap-2 text-[13px] font-medium whitespace-nowrap border-b-2 transition-colors"
                 style={{
                   borderColor: active ? 'var(--accent-lime)' : 'transparent',
                   backgroundColor: active ? 'var(--bg-editor)' : 'transparent',
@@ -268,13 +409,54 @@ export const CodeEditorPane: React.FC<CodeEditorPaneProps> = ({
           })}
         </div>
 
-        {/* Format & Copy Actions */}
+        {/* Font Size (A- / A+) + Format & Copy Actions */}
         {activeTab !== 'libs' && (
-          <div className="flex items-center gap-1 shrink-0 pl-2">
+          <div className="flex items-center gap-1.5 shrink-0 pl-2">
+            <div
+              className="flex items-center rounded-lg border overflow-hidden"
+              style={{
+                borderColor: 'var(--border-subtle)',
+                backgroundColor: 'var(--bg-editor)',
+              }}
+              title={`Editor font size: ${fontSize}px`}
+            >
+              <button
+                type="button"
+                onClick={() => adjustFontSize(-1)}
+                disabled={fontSize <= MIN_FONT_SIZE}
+                className="btn-ghost-tactile h-7 px-2 flex items-center justify-center text-[11.5px] font-semibold hover:bg-[var(--bg-hover)] disabled:opacity-35"
+                style={{ color: 'var(--text-secondary)' }}
+                aria-label="Decrease code font size"
+                title="Decrease font size (A-)"
+              >
+                A-
+              </button>
+              <span
+                className="text-[11px] font-mono-code px-1 tabular-nums select-none hidden xl:inline"
+                style={{ color: 'var(--text-muted)' }}
+              >
+                {fontSize}
+              </span>
+              <button
+                type="button"
+                onClick={() => adjustFontSize(1)}
+                disabled={fontSize >= MAX_FONT_SIZE}
+                className="btn-ghost-tactile h-7 px-2 flex items-center justify-center text-[11.5px] font-semibold border-l hover:bg-[var(--bg-hover)] disabled:opacity-35"
+                style={{
+                  borderColor: 'var(--border-subtle)',
+                  color: 'var(--text-secondary)',
+                }}
+                aria-label="Increase code font size"
+                title="Increase font size (A+)"
+              >
+                A+
+              </button>
+            </div>
+
             <button
               type="button"
               onClick={handleFormat}
-              className="btn-ghost-tactile h-6 px-2.5 rounded-lg flex items-center gap-1 text-[11px] font-medium border hover:bg-[var(--bg-hover)] active:scale-95"
+              className="btn-ghost-tactile h-7 px-2.5 rounded-lg flex items-center gap-1.5 text-[12px] font-medium border hover:bg-[var(--bg-hover)] active:scale-95"
               style={{
                 borderColor: 'var(--border-subtle)',
                 color: 'var(--text-secondary)',
@@ -282,13 +464,13 @@ export const CodeEditorPane: React.FC<CodeEditorPaneProps> = ({
               title="Format code"
               aria-label="Format code"
             >
-              <Wand2 className="w-3 h-3" />
-              <span className="hidden sm:inline">Format</span>
+              <Wand2 className="w-3.5 h-3.5" />
+              <span className="hidden lg:inline">Format</span>
             </button>
             <button
               type="button"
               onClick={handleCopy}
-              className="btn-ghost-tactile h-6 px-2.5 rounded-lg flex items-center gap-1 text-[11px] font-medium border hover:bg-[var(--bg-hover)] active:scale-95"
+              className="btn-ghost-tactile h-7 px-2.5 rounded-lg flex items-center gap-1.5 text-[12px] font-medium border hover:bg-[var(--bg-hover)] active:scale-95"
               style={{
                 borderColor: 'var(--border-subtle)',
                 color: copied ? 'var(--accent-lime)' : 'var(--text-secondary)',
@@ -296,8 +478,8 @@ export const CodeEditorPane: React.FC<CodeEditorPaneProps> = ({
               title="Copy code"
               aria-label="Copy code"
             >
-              {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-              <span className="hidden sm:inline">{copied ? 'Copied' : 'Copy'}</span>
+              {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+              <span className="hidden lg:inline">{copied ? 'Copied' : 'Copy'}</span>
             </button>
           </div>
         )}
@@ -306,32 +488,45 @@ export const CodeEditorPane: React.FC<CodeEditorPaneProps> = ({
       {/* Tab Body */}
       {activeTab === 'sketch' && (
         <div className="relative flex-1 flex min-h-0 overflow-hidden">
-          {/* Line numbers gutter */}
+          {/* Separated Line Numbers Gutter */}
           <div
             ref={gutterRef}
-            className="w-11 shrink-0 py-3 pr-2.5 text-right font-mono-code text-[13px] leading-[21px] select-none overflow-hidden border-r"
+            className="w-12 shrink-0 text-right font-mono-code select-none overflow-hidden border-r"
             style={{
               backgroundColor: 'var(--bg-panel)',
               borderColor: 'var(--border-subtle)',
-              color: 'var(--text-muted)',
+              fontSize: `${fontSize}px`,
+              lineHeight: `${lineHeightPx}px`,
+              paddingTop: `${EDITOR_PAD}px`,
+              paddingBottom: `${EDITOR_PAD}px`,
             }}
           >
             {lines.map((_, i) => {
-              const isErr = errorLine === i + 1;
+              const lineNum = i + 1;
+              const isErr = errorLine === lineNum;
+              const isActive = editorFocused && activeLine === lineNum && !isErr;
               return (
                 <div
                   key={i}
-                  className={isErr ? 'font-bold pr-1 -mr-2.5' : ''}
-                  style={
-                    isErr
-                      ? {
-                          color: '#FFFCFC',
-                          backgroundColor: '#E03B16',
-                        }
-                      : undefined
-                  }
+                  className="pr-3 tabular-nums"
+                  style={{
+                    height: `${lineHeightPx}px`,
+                    lineHeight: `${lineHeightPx}px`,
+                    color: isErr
+                      ? '#FFFCFC'
+                      : isActive
+                        ? 'var(--text-primary)'
+                        : 'var(--code-gutter)',
+                    fontWeight: isErr || isActive ? 600 : 400,
+                    backgroundColor: isErr
+                      ? '#E03B16'
+                      : isActive
+                        ? 'var(--code-active-line)'
+                        : undefined,
+                    fontSize: `${Math.max(11, fontSize - 1.5)}px`,
+                  }}
                 >
-                  {i + 1}
+                  {lineNum}
                 </div>
               );
             })}
@@ -342,29 +537,52 @@ export const CodeEditorPane: React.FC<CodeEditorPaneProps> = ({
             <pre
               ref={highlightRef}
               aria-hidden="true"
-              className="font-mono-code text-[13px] leading-[21px] m-0 py-3 px-0 absolute inset-0 overflow-hidden pointer-events-none whitespace-pre"
-              style={{ tabSize: 2 }}
+              className="code-editor-layer m-0 absolute inset-0 overflow-hidden pointer-events-none"
+              style={{
+                fontSize: `${fontSize}px`,
+                lineHeight: `${lineHeightPx}px`,
+                padding: `${EDITOR_PAD}px`,
+              }}
             >
               {highlightedLines.map((tokens, lineIdx) => {
-                const isErr = errorLine === lineIdx + 1;
+                const lineNum = lineIdx + 1;
+                const isErr = errorLine === lineNum;
+                const isActive = editorFocused && activeLine === lineNum && !isErr;
                 return (
                   <div
                     key={lineIdx}
-                    className="min-h-[21px] px-3.5"
-                    style={
-                      isErr
-                        ? {
-                            backgroundColor: 'rgba(224, 59, 22, 0.22)',
-                            boxShadow: 'inset 3px 0 0 #E03B16',
-                          }
-                        : undefined
-                    }
+                    className="relative"
+                    style={{
+                      minHeight: `${lineHeightPx}px`,
+                      height: `${lineHeightPx}px`,
+                      lineHeight: `${lineHeightPx}px`,
+                      marginLeft: `-${EDITOR_PAD}px`,
+                      marginRight: `-${EDITOR_PAD}px`,
+                      paddingLeft: `${EDITOR_PAD}px`,
+                      paddingRight: `${EDITOR_PAD}px`,
+                      backgroundColor: isErr
+                        ? 'rgba(224, 59, 22, 0.22)'
+                        : isActive
+                          ? 'var(--code-active-line)'
+                          : undefined,
+                      boxShadow: isErr ? 'inset 3px 0 0 #E03B16' : undefined,
+                    }}
                   >
-                    {tokens.length === 0 ? ' ' : tokens.map((tok, ti) => (
-                      <span key={ti} style={{ color: TOKEN_COLOR[tok.kind] }}>
-                        {tok.text}
-                      </span>
-                    ))}
+                    {tokens.length === 0 ? (
+                      ' '
+                    ) : (
+                      tokens.map((tok, ti) => (
+                        <span
+                          key={ti}
+                          style={{
+                            color: TOKEN_COLOR[tok.kind],
+                            fontStyle: tok.kind === 'comment' ? 'italic' : undefined,
+                          }}
+                        >
+                          {tok.text}
+                        </span>
+                      ))
+                    )}
                   </div>
                 );
               })}
@@ -375,24 +593,40 @@ export const CodeEditorPane: React.FC<CodeEditorPaneProps> = ({
               value={code}
               onChange={(e) => {
                 onCodeChange(e.target.value);
+                syncActiveLine(e.target);
                 updateAutocomplete(e.target.value, e.target.selectionStart);
+              }}
+              onClick={(e) => syncActiveLine(e.currentTarget)}
+              onKeyUp={(e) => syncActiveLine(e.currentTarget)}
+              onSelect={(e) => syncActiveLine(e.currentTarget)}
+              onFocus={(e) => {
+                setEditorFocused(true);
+                syncActiveLine(e.currentTarget);
               }}
               onScroll={syncScroll}
               onKeyDown={handleKeyDown}
-              onBlur={() => window.setTimeout(() => setSuggestions([]), 120)}
+              onBlur={() => {
+                setEditorFocused(false);
+                window.setTimeout(() => setSuggestions([]), 120);
+              }}
               spellCheck={false}
               autoCapitalize="off"
               autoCorrect="off"
               autoComplete="off"
-              className="code-editor-textarea font-mono-code text-[13px] leading-[21px] m-0 py-3 px-3.5 absolute inset-0 w-full h-full resize-none outline-none overflow-auto whitespace-pre"
-              style={{ tabSize: 2 }}
+              wrap="off"
+              className="code-editor-layer code-editor-textarea m-0 absolute inset-0 w-full h-full resize-none outline-none overflow-auto"
+              style={{
+                fontSize: `${fontSize}px`,
+                lineHeight: `${lineHeightPx}px`,
+                padding: `${EDITOR_PAD}px`,
+              }}
               aria-label="Arduino sketch.ino editor"
             />
 
             {/* Autocomplete popup */}
             {suggestions.length > 0 && (
               <div
-                className="animate-fade-slide-in absolute left-4 bottom-3 w-72 rounded-2xl border p-1 z-20"
+                className="animate-fade-slide-in absolute left-4 bottom-3 w-80 max-w-[calc(100%-2rem)] rounded-2xl border p-1.5 z-20"
                 style={{
                   backgroundColor: 'var(--bg-elevated)',
                   borderColor: 'var(--border-strong)',
@@ -407,7 +641,7 @@ export const CodeEditorPane: React.FC<CodeEditorPaneProps> = ({
                       e.preventDefault();
                       acceptSuggestion(sug);
                     }}
-                    className="w-full px-3 py-1.5 rounded-xl text-left flex items-center justify-between gap-2 text-[11.5px] transition-colors"
+                    className="w-full px-3 py-2 rounded-xl text-left flex items-center justify-between gap-2 text-[13px] transition-colors"
                     style={{
                       backgroundColor: i === selectedSug ? 'var(--bg-hover)' : 'transparent',
                     }}
@@ -415,7 +649,7 @@ export const CodeEditorPane: React.FC<CodeEditorPaneProps> = ({
                     <span className="font-mono-code font-semibold" style={{ color: 'var(--accent-lime)' }}>
                       {sug.label}
                     </span>
-                    <span className="truncate text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+                    <span className="truncate text-[12px]" style={{ color: 'var(--text-muted)' }}>
                       {sug.detail}
                     </span>
                   </button>
@@ -430,7 +664,7 @@ export const CodeEditorPane: React.FC<CodeEditorPaneProps> = ({
         <div className="flex-1 flex flex-col min-h-0">
           {diagramError && (
             <div
-              className="px-3 py-1.5 text-[11.5px] font-mono-code border-b"
+              className="px-4 py-2 text-[12.5px] font-mono-code border-b"
               style={{
                 backgroundColor: 'rgba(224,59,22,0.14)',
                 borderColor: 'var(--accent-orange)',
@@ -447,16 +681,21 @@ export const CodeEditorPane: React.FC<CodeEditorPaneProps> = ({
               setDiagramDraft(e.target.value);
             }}
             spellCheck={false}
-            className="flex-1 w-full p-3.5 bg-transparent font-mono-code text-[12.5px] leading-[19px] resize-none outline-none overflow-auto"
-            style={{ color: 'var(--text-primary)' }}
+            className="flex-1 w-full p-4 bg-transparent font-mono-code resize-none outline-none overflow-auto"
+            style={{
+              color: 'var(--text-primary)',
+              fontSize: `${fontSize}px`,
+              lineHeight: `${lineHeightPx}px`,
+              tabSize: 2,
+            }}
             aria-label="diagram.json editor"
           />
           {diagramEditing && (
             <div
-              className="px-3 py-2 border-t flex items-center justify-between"
+              className="px-4 py-2.5 border-t flex items-center justify-between"
               style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-panel)' }}
             >
-              <span className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>
+              <span className="text-[12.5px]" style={{ color: 'var(--text-secondary)' }}>
                 Unsaved JSON edits
               </span>
               <div className="flex items-center gap-2">
@@ -466,7 +705,7 @@ export const CodeEditorPane: React.FC<CodeEditorPaneProps> = ({
                     setDiagramEditing(false);
                     setDiagramError(null);
                   }}
-                  className="px-3 py-1 rounded-full text-[11px] font-medium border hover:bg-[var(--bg-hover)] active:scale-95 transition-all"
+                  className="px-3.5 py-1.5 rounded-full text-[12.5px] font-medium border hover:bg-[var(--bg-hover)] active:scale-95 transition-all"
                   style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
                 >
                   Discard
@@ -474,7 +713,7 @@ export const CodeEditorPane: React.FC<CodeEditorPaneProps> = ({
                 <button
                   type="button"
                   onClick={handleApplyDiagram}
-                  className="btn-lime px-3.5 py-1 rounded-full text-[11px] font-bold"
+                  className="btn-lime px-4 py-1.5 rounded-full text-[12.5px] font-bold"
                 >
                   Apply to Canvas
                 </button>
@@ -486,43 +725,43 @@ export const CodeEditorPane: React.FC<CodeEditorPaneProps> = ({
 
       {activeTab === 'libs' && (
         <div className="flex-1 flex flex-col min-h-0">
-          <div className="p-3 border-b shrink-0" style={{ borderColor: 'var(--border-subtle)' }}>
+          <div className="p-3.5 border-b shrink-0" style={{ borderColor: 'var(--border-subtle)' }}>
             <div
-              className="flex items-center gap-2 px-3 py-1.5 rounded-xl border"
+              className="flex items-center gap-2 px-3 py-2 rounded-xl border"
               style={{ backgroundColor: 'var(--bg-panel)', borderColor: 'var(--border-subtle)' }}
             >
-              <Search className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--text-muted)' }} />
+              <Search className="w-4 h-4 shrink-0" style={{ color: 'var(--text-muted)' }} />
               <input
                 type="text"
                 value={libSearch}
                 onChange={(e) => setLibSearch(e.target.value)}
                 placeholder="Search Arduino libraries..."
                 aria-label="Search Arduino libraries"
-                className="w-full bg-transparent outline-none text-[12px]"
+                className="w-full bg-transparent outline-none text-[13.5px]"
                 style={{ color: 'var(--text-primary)' }}
               />
             </div>
           </div>
-          <div className="flex-1 overflow-y-auto p-3 space-y-2">
+          <div className="flex-1 overflow-y-auto p-3.5 space-y-2.5">
             {filteredLibs.map((lib) => {
               const installed = installedLibs.includes(lib.id);
               return (
                 <div
                   key={lib.id}
-                  className="rounded-xl border p-3 transition-colors hover:border-[var(--border-strong)]"
+                  className="rounded-xl border p-3.5 transition-colors hover:border-[var(--border-strong)]"
                   style={{ backgroundColor: 'var(--bg-panel)', borderColor: 'var(--border-subtle)' }}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-[12.5px] font-bold" style={{ color: 'var(--text-primary)' }}>
+                        <span className="text-[13.5px] font-bold" style={{ color: 'var(--text-primary)' }}>
                           {lib.name}
                         </span>
-                        <span className="font-mono-code text-[10px]" style={{ color: 'var(--text-muted)' }}>
+                        <span className="font-mono-code text-[11px]" style={{ color: 'var(--text-muted)' }}>
                           v{lib.version}
                         </span>
                       </div>
-                      <div className="text-[10.5px] mt-0.5" style={{ color: 'var(--text-muted)' }}>
+                      <div className="text-[12px] mt-0.5" style={{ color: 'var(--text-muted)' }}>
                         {lib.author} · <code className="font-mono-code">{lib.header}</code>
                       </div>
                     </div>
@@ -531,7 +770,7 @@ export const CodeEditorPane: React.FC<CodeEditorPaneProps> = ({
                         <button
                           type="button"
                           onClick={() => onInsertInclude(lib.header)}
-                          className="h-6 px-2.5 rounded-full text-[10.5px] font-mono-code border hover:bg-[var(--bg-hover)] active:scale-95 transition-all"
+                          className="h-7 px-3 rounded-full text-[11.5px] font-mono-code border hover:bg-[var(--bg-hover)] active:scale-95 transition-all"
                           style={{ borderColor: 'var(--border-subtle)', color: 'var(--accent-lime)' }}
                           title={`Insert #include <${lib.header}>`}
                         >
@@ -543,8 +782,8 @@ export const CodeEditorPane: React.FC<CodeEditorPaneProps> = ({
                         onClick={() => onToggleLib(lib.id)}
                         className={
                           installed
-                            ? 'h-6 px-2.5 rounded-full text-[10.5px] font-medium border flex items-center gap-1 hover:border-[var(--accent-orange)] hover:text-[var(--accent-orange)] active:scale-95 transition-all'
-                            : 'btn-lime h-6 px-3 rounded-full text-[10.5px] font-bold flex items-center gap-1'
+                            ? 'h-7 px-3 rounded-full text-[11.5px] font-medium border flex items-center gap-1 hover:border-[var(--accent-orange)] hover:text-[var(--accent-orange)] active:scale-95 transition-all'
+                            : 'btn-lime h-7 px-3.5 rounded-full text-[11.5px] font-bold flex items-center gap-1'
                         }
                         style={
                           installed
@@ -566,7 +805,7 @@ export const CodeEditorPane: React.FC<CodeEditorPaneProps> = ({
                       </button>
                     </div>
                   </div>
-                  <p className="text-[11px] mt-1.5 leading-snug" style={{ color: 'var(--text-secondary)' }}>
+                  <p className="text-[12.5px] mt-2 leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
                     {lib.description}
                   </p>
                 </div>
@@ -578,7 +817,7 @@ export const CodeEditorPane: React.FC<CodeEditorPaneProps> = ({
 
       {/* Status Footer */}
       <div
-        className="h-7 shrink-0 px-3 border-t flex items-center justify-between text-[10.5px] font-mono-code"
+        className="h-8 shrink-0 px-3.5 border-t flex items-center justify-between text-[12px] font-mono-code"
         style={{
           backgroundColor: 'var(--bg-panel)',
           borderColor: 'var(--border-subtle)',
@@ -586,10 +825,10 @@ export const CodeEditorPane: React.FC<CodeEditorPaneProps> = ({
         }}
       >
         <span className="truncate">
-          {error ? `⚠ ${error}` : `ATmega328P · ${lines.length} lines · Ctrl+Space autocomplete`}
+          {error ? `⚠ ${error}` : `ATmega328P · Ln ${activeLine} · ${lines.length} lines · Ctrl+Space`}
         </span>
         <span className="shrink-0 pl-2 hidden sm:inline" style={{ color: 'var(--text-muted)' }}>
-          C++ / Arduino
+          {fontSize}px · C++
         </span>
       </div>
     </section>

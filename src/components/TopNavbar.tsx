@@ -54,7 +54,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
 
   return (
     <header
-      className="h-12 shrink-0 px-3.5 flex items-center justify-between gap-2 select-none z-40 border-b"
+      className="h-13 shrink-0 px-4 flex items-center justify-between gap-2.5 select-none z-40 border-b"
       style={{
         backgroundColor: 'var(--bg-panel)',
         borderColor: 'var(--border-subtle)',
@@ -62,15 +62,15 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
       }}
     >
       {/* Left: VoltUno Wordmark + Templates + Primary Save/Share */}
-      <div className="flex items-center gap-2.5 min-w-0">
-        <div className="flex items-center gap-2 pr-2.5 border-r" style={{ borderColor: 'var(--border-subtle)' }}>
+      <div className="flex items-center gap-3 min-w-0">
+        <div className="flex items-center gap-2 pr-3 border-r" style={{ borderColor: 'var(--border-subtle)' }}>
           <div
-            className="w-6 h-6 rounded-lg flex items-center justify-center shrink-0"
+            className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
             style={{ backgroundColor: 'var(--accent-lime)', color: 'var(--accent-lime-ink)' }}
           >
             <Zap className="w-4 h-4 fill-current" strokeWidth={2.2} />
           </div>
-          <span className="font-extrabold tracking-tight text-[16px] leading-none">
+          <span className="font-bold tracking-tight text-[19px] leading-none">
             Volt<span style={{ color: 'var(--accent-lime)' }}>Uno</span>
           </span>
         </div>
@@ -80,14 +80,14 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
           <button
             type="button"
             onClick={() => setTplOpen((v) => !v)}
-            className="btn-ghost-tactile h-8 px-3 rounded-xl flex items-center gap-1.5 text-[12px] font-medium border whitespace-nowrap hover:bg-[var(--bg-hover)]"
+            className="btn-ghost-tactile h-9 px-3.5 rounded-xl flex items-center gap-2 text-[13.5px] font-medium border whitespace-nowrap hover:bg-[var(--bg-hover)]"
             style={{
               backgroundColor: 'var(--bg-editor)',
               borderColor: 'var(--border-subtle)',
               color: 'var(--text-primary)',
             }}
           >
-            <FileCode2 className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--accent-lime)' }} />
+            <FileCode2 className="w-4 h-4 shrink-0" style={{ color: 'var(--accent-lime)' }} />
             <span className="hidden sm:inline">{activeTpl ? activeTpl.name : 'Templates'}</span>
             <ChevronDown className={`w-3.5 h-3.5 opacity-70 transition-transform ${tplOpen ? 'rotate-180' : ''}`} />
           </button>
@@ -163,7 +163,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
             <button
               type="button"
               onClick={onSaveLocal}
-              className="btn-lime h-8 pl-3 pr-2.5 rounded-l-full flex items-center gap-1.5 text-[11.5px] font-bold tracking-wide"
+              className="btn-lime h-9 pl-3.5 pr-3 rounded-l-full flex items-center gap-1.5 text-[13px] font-bold tracking-tight"
               title="Save workspace (Ctrl+S)"
             >
               <Save className="w-3.5 h-3.5" strokeWidth={2.4} />
@@ -180,7 +180,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
               type="button"
               onClick={() => setSaveMenuOpen((v) => !v)}
               aria-label="Export options"
-              className="btn-lime h-8 pl-1.5 pr-2 rounded-r-full border-l border-[#050505]/25 flex items-center"
+              className="btn-lime h-9 pl-1.5 pr-2.5 rounded-r-full border-l border-[#050505]/25 flex items-center"
             >
               <ChevronDown className="w-3.5 h-3.5" />
             </button>
@@ -248,7 +248,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
       {/* Right: Static Creator Badge & Theme Toggle */}
       <div className="flex items-center gap-2 shrink-0">
         <div
-          className="hidden sm:flex items-center gap-2 h-8 px-3 rounded-full border text-[11.5px] font-medium whitespace-nowrap"
+          className="hidden sm:flex items-center gap-2 h-9 px-3.5 rounded-full border text-[13px] font-medium whitespace-nowrap"
           style={{
             backgroundColor: 'var(--bg-editor)',
             borderColor: 'var(--border-subtle)',
@@ -264,13 +264,13 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
           onClick={onToggleTheme}
           aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
           title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-          className="btn-ghost-tactile h-8 w-8 rounded-full flex items-center justify-center border hover:bg-[var(--bg-hover)]"
+          className="btn-ghost-tactile h-9 w-9 rounded-full flex items-center justify-center border hover:bg-[var(--bg-hover)]"
           style={{
             borderColor: 'var(--border-subtle)',
             color: 'var(--text-primary)',
           }}
         >
-          {theme === 'dark' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+          {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
         </button>
       </div>
     </header>
