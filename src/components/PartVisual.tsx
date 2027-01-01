@@ -521,10 +521,13 @@ export const PartVisual: React.FC<PartVisualProps> = ({
                   e.stopPropagation();
                   onInputChange?.({ activeKey: null });
                 }}
+                onPointerCancel={() => {
+                  onInputChange?.({ activeKey: null });
+                }}
                 onPointerLeave={() => {
                   if (isActive) onInputChange?.({ activeKey: null });
                 }}
-                className="h-6 rounded font-mono-code text-[11px] font-bold transition-transform active:scale-90"
+                className="h-6 rounded font-mono-code text-[11px] font-bold transition-transform active:scale-90 touch-none"
                 style={{
                   backgroundColor: isActive ? '#CCFF00' : isLetter ? '#E03B16' : '#263859',
                   color: isActive ? '#050505' : '#FFFCFC',

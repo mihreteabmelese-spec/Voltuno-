@@ -370,14 +370,14 @@ export const CodeEditorPane: React.FC<CodeEditorPaneProps> = ({
     >
       {/* Tabs + Editor Toolbar */}
       <div
-        className="h-11 shrink-0 flex items-center justify-between border-b pr-2.5"
+        className="h-11 shrink-0 flex items-center justify-between gap-1 border-b pr-2 overflow-x-auto"
         style={{
           backgroundColor: 'var(--bg-panel)',
           borderColor: 'var(--border-subtle)',
         }}
       >
         {/* File Tabs */}
-        <div className="flex items-center h-full overflow-x-auto">
+        <div className="flex items-center h-full shrink-0">
           {[
             { id: 'sketch' as const, label: 'sketch.ino', icon: Sparkles },
             { id: 'diagram' as const, label: 'diagram.json', icon: FileJson },
@@ -737,7 +737,7 @@ export const CodeEditorPane: React.FC<CodeEditorPaneProps> = ({
                 onChange={(e) => setLibSearch(e.target.value)}
                 placeholder="Search Arduino libraries..."
                 aria-label="Search Arduino libraries"
-                className="w-full bg-transparent outline-none text-[13.5px]"
+                className="w-full bg-transparent outline-none text-[16px] md:text-[13.5px]"
                 style={{ color: 'var(--text-primary)' }}
               />
             </div>

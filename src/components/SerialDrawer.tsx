@@ -20,6 +20,7 @@ interface SerialDrawerProps {
   onSend: (text: string) => void;
   onClear: () => void;
   running: boolean;
+  fullScreen?: boolean;
 }
 
 const BAUD_RATES = [9600, 19200, 38400, 57600, 115200];
@@ -41,6 +42,7 @@ export const SerialDrawer: React.FC<SerialDrawerProps> = ({
   onSend,
   onClear,
   running,
+  fullScreen = false,
 }) => {
   const [tab, setTab] = useState<'monitor' | 'plotter'>('monitor');
   const [input, setInput] = useState('');
@@ -121,9 +123,9 @@ export const SerialDrawer: React.FC<SerialDrawerProps> = ({
 
   return (
     <section
-      className="shrink-0 flex flex-col border-t transition-all duration-200"
+      className={`${fullScreen ? 'h-full flex-1' : 'shrink-0 border-t'} flex flex-col transition-all duration-200 min-h-0`}
       style={{
-        height: open ? height : 38,
+        height: fullScreen ? '100%' : open ? height : 38,
         backgroundColor: 'var(--bg-panel)',
         borderColor: 'var(--border-subtle)',
       }}
@@ -227,15 +229,17 @@ export const SerialDrawer: React.FC<SerialDrawerProps> = ({
               <span className="hidden sm:inline">Clear</span>
             </button>
           )}
-          <button
-            type="button"
-            onClick={onToggleOpen}
-            className="w-6 h-6 rounded-full flex items-center justify-center hover:bg-[var(--bg-hover)] transition-colors"
-            style={{ color: 'var(--text-secondary)' }}
-            aria-label={open ? 'Collapse serial drawer' : 'Expand serial drawer'}
-          >
-            {open ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
-          </button>
+          {!fullScreen && (
+            <button
+              type="button"
+              onClick={onToggleOpen}
+              className="w-6 h-6 rounded-full flex items-center justify-center hover:bg-[var(--bg-hover)] transition-colors"
+              style={{ color: 'var(--text-secondary)' }}
+              aria-label={open ? 'Collapse serial drawer' : 'Expand serial drawer'}
+            >
+              {open ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
+            </button>
+          )}
         </div>
       </div>
 
@@ -286,8 +290,8 @@ export const SerialDrawer: React.FC<SerialDrawerProps> = ({
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Send text to Arduino RX (Serial.read())..."
-              className="flex-1 h-9 px-3.5 rounded-xl font-mono-code text-[13px] border outline-none focus:border-[var(--accent-lime)] transition-colors"
+              placeholder="Send text to Arduino RX..."
+              className="flex-1 h-10 md:h-9 px-3.5 rounded-xl font-mono-code text-[16px] md:text-[13px] border outline-none focus:border-[var(--accent-lime)] transition-colors"
               style={{
                 backgroundColor: 'var(--bg-editor)',
                 borderColor: 'var(--border-subtle)',

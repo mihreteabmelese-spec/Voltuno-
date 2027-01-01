@@ -2,6 +2,75 @@ import { StarterTemplate } from '../types/simulator';
 
 export const STARTER_TEMPLATES: StarterTemplate[] = [
   {
+    id: 'traffic-light',
+    name: 'Traffic Light',
+    tagline: 'Red (D13) → Yellow (D12) → Green (D11) sequencer',
+    difficulty: 'Beginner',
+    code: `// VoltUno — Traffic Light Sequencer
+// Cycles Red (D13) -> Yellow (D12) -> Green (D11) LEDs
+
+const int RED_PIN = 13;
+const int YELLOW_PIN = 12;
+const int GREEN_PIN = 11;
+
+void setup() {
+  pinMode(RED_PIN, OUTPUT);
+  pinMode(YELLOW_PIN, OUTPUT);
+  pinMode(GREEN_PIN, OUTPUT);
+  Serial.begin(9600);
+  Serial.println("VoltUno Traffic Light Ready");
+}
+
+void loop() {
+  // Red: Stop
+  digitalWrite(RED_PIN, HIGH);
+  digitalWrite(YELLOW_PIN, LOW);
+  digitalWrite(GREEN_PIN, LOW);
+  Serial.println("PHASE: RED (STOP)");
+  delay(2000);
+
+  // Yellow: Get Ready
+  digitalWrite(RED_PIN, LOW);
+  digitalWrite(YELLOW_PIN, HIGH);
+  digitalWrite(GREEN_PIN, LOW);
+  Serial.println("PHASE: YELLOW (READY)");
+  delay(1000);
+
+  // Green: Go
+  digitalWrite(RED_PIN, LOW);
+  digitalWrite(YELLOW_PIN, LOW);
+  digitalWrite(GREEN_PIN, HIGH);
+  Serial.println("PHASE: GREEN (GO)");
+  delay(2000);
+}
+`,
+    diagram: {
+      version: 1,
+      author: 'Midaso Edasa',
+      editor: 'voltuno',
+      parts: [
+        { id: 'uno', type: 'arduino-uno', left: 40, top: 120, rotate: 0 },
+        { id: 'rR', type: 'resistor', left: 356, top: 90, rotate: 0, attrs: { value: 220 } },
+        { id: 'rY', type: 'resistor', left: 356, top: 184, rotate: 0, attrs: { value: 220 } },
+        { id: 'rG', type: 'resistor', left: 356, top: 278, rotate: 0, attrs: { value: 220 } },
+        { id: 'ledR', type: 'led', left: 472, top: 64, rotate: 0, attrs: { color: 'red' } },
+        { id: 'ledY', type: 'led', left: 472, top: 158, rotate: 0, attrs: { color: 'yellow' } },
+        { id: 'ledG', type: 'led', left: 472, top: 252, rotate: 0, attrs: { color: 'green' } },
+      ],
+      connections: [
+        { id: 'w1', from: 'uno:13', to: 'rR:1', color: '#E03B16' },
+        { id: 'w2', from: 'rR:2', to: 'ledR:A', color: '#E03B16' },
+        { id: 'w3', from: 'uno:12', to: 'rY:1', color: '#CCFF00' },
+        { id: 'w4', from: 'rY:2', to: 'ledY:A', color: '#CCFF00' },
+        { id: 'w5', from: 'uno:11', to: 'rG:1', color: '#22c55e' },
+        { id: 'w6', from: 'rG:2', to: 'ledG:A', color: '#22c55e' },
+        { id: 'w7', from: 'ledR:C', to: 'ledY:C', color: '#222222' },
+        { id: 'w8', from: 'ledY:C', to: 'ledG:C', color: '#222222' },
+        { id: 'w9', from: 'ledG:C', to: 'uno:GND.2', color: '#222222' },
+      ],
+    },
+  },
+  {
     id: 'blink',
     name: 'Blink',
     tagline: 'Blinks onboard L & external LED with Serial heartbeat',
@@ -43,75 +112,6 @@ void loop() {
         { id: 'w1', from: 'uno:13', to: 'led1:A', color: '#E03B16' },
         { id: 'w2', from: 'led1:C', to: 'r1:2', color: '#222222' },
         { id: 'w3', from: 'r1:1', to: 'uno:GND.1', color: '#222222' },
-      ],
-    },
-  },
-  {
-    id: 'traffic-light',
-    name: 'Traffic Light',
-    tagline: '3-phase Red / Yellow / Green intersection sequencer',
-    difficulty: 'Beginner',
-    code: `// VoltUno — Traffic Light Sequencer
-// Cycles Red (D10), Yellow (D9), and Green (D8) LEDs
-
-const int RED_PIN = 10;
-const int YELLOW_PIN = 9;
-const int GREEN_PIN = 8;
-
-void setup() {
-  pinMode(RED_PIN, OUTPUT);
-  pinMode(YELLOW_PIN, OUTPUT);
-  pinMode(GREEN_PIN, OUTPUT);
-  Serial.begin(9600);
-  Serial.println("Traffic Controller Ready");
-}
-
-void loop() {
-  // Green: Go
-  digitalWrite(GREEN_PIN, HIGH);
-  digitalWrite(YELLOW_PIN, LOW);
-  digitalWrite(RED_PIN, LOW);
-  Serial.println("PHASE: GREEN (GO)");
-  delay(2000);
-
-  // Yellow: Caution
-  digitalWrite(GREEN_PIN, LOW);
-  digitalWrite(YELLOW_PIN, HIGH);
-  digitalWrite(RED_PIN, LOW);
-  Serial.println("PHASE: YELLOW (SLOW)");
-  delay(900);
-
-  // Red: Stop
-  digitalWrite(GREEN_PIN, LOW);
-  digitalWrite(YELLOW_PIN, LOW);
-  digitalWrite(RED_PIN, HIGH);
-  Serial.println("PHASE: RED (STOP)");
-  delay(2000);
-}
-`,
-    diagram: {
-      version: 1,
-      author: 'Midaso Edasa',
-      editor: 'voltuno',
-      parts: [
-        { id: 'uno', type: 'arduino-uno', left: 170, top: 220, rotate: 0 },
-        { id: 'ledR', type: 'led', left: 220, top: 38, rotate: 0, attrs: { color: 'red' } },
-        { id: 'ledY', type: 'led', left: 294, top: 38, rotate: 0, attrs: { color: 'yellow' } },
-        { id: 'ledG', type: 'led', left: 368, top: 38, rotate: 0, attrs: { color: 'green' } },
-        { id: 'rR', type: 'resistor', left: 96, top: 132, rotate: 0, attrs: { value: 220 } },
-        { id: 'rY', type: 'resistor', left: 454, top: 132, rotate: 0, attrs: { value: 220 } },
-        { id: 'rG', type: 'resistor', left: 454, top: 184, rotate: 0, attrs: { value: 220 } },
-      ],
-      connections: [
-        { id: 'w1', from: 'uno:10', to: 'ledR:A', color: '#E03B16' },
-        { id: 'w2', from: 'uno:9', to: 'ledY:A', color: '#CCFF00' },
-        { id: 'w3', from: 'uno:8', to: 'ledG:A', color: '#22c55e' },
-        { id: 'w4', from: 'ledR:C', to: 'rR:2', color: '#222222' },
-        { id: 'w5', from: 'rR:1', to: 'uno:GND.1', color: '#222222' },
-        { id: 'w6', from: 'ledY:C', to: 'rY:1', color: '#222222' },
-        { id: 'w7', from: 'rY:2', to: 'uno:GND.2', color: '#222222' },
-        { id: 'w8', from: 'ledG:C', to: 'rG:1', color: '#222222' },
-        { id: 'w9', from: 'rG:2', to: 'uno:GND.3', color: '#222222' },
       ],
     },
   },

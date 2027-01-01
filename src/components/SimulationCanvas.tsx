@@ -170,7 +170,16 @@ export const SimulationCanvas: React.FC<SimulationCanvasProps> = ({
     }
   };
 
-  // Dragging refs
+  // Dragging & multi-touch gesture refs
+  const activePointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
+  const pinchRef = useRef<{
+    startDist: number;
+    startZoom: number;
+    startMidX: number;
+    startMidY: number;
+    startPanX: number;
+    startPanY: number;
+  } | null>(null);
   const dragRef = useRef<{
     mode: 'part' | 'pan';
     partId?: string;
@@ -192,7 +201,7 @@ export const SimulationCanvas: React.FC<SimulationCanvasProps> = ({
     [pan, zoom]
   );
 
-  // Fit circuit/board cleanly so it fills ~70% of the simulation canvas area
+  // Fit circuit/board cleanly: ~88% width on mobile, ~72% on desktop
   const fitToScreen = useCallback(() => {
     const rect = containerRef.current?.getBoundingClientRect();
     if (!rect || rect.width < 40 || rect.height < 40 || diagram.parts.length === 0) return;
@@ -207,15 +216,17 @@ export const SimulationCanvas: React.FC<SimulationCanvasProps> = ({
       maxX = Math.max(maxX, p.left + def.width + 18);
       maxY = Math.max(maxY, p.top + def.height + 18);
     }
+    const isMobile = rect.width < 768;
     const bw = Math.max(180, maxX - minX);
     const bh = Math.max(160, maxY - minY);
-    const targetW = rect.width * 0.72;
-    const targetH = rect.height * 0.72;
-    const scale = Math.max(0.55, Math.min(2.1, Math.min(targetW / bw, targetH / bh)));
+    const targetW = rect.width * (isMobile ? 0.88 : 0.72);
+    const targetH = rect.height * (isMobile ? 0.68 : 0.72);
+    const minScale = isMobile ? 0.38 : 0.55;
+    const scale = Math.max(minScale, Math.min(2.1, Math.min(targetW / bw, targetH / bh)));
     setZoom(Number(scale.toFixed(2)));
     setPan({
       x: (rect.width - bw * scale) / 2 - minX * scale,
-      y: (rect.height - bh * scale) / 2 - minY * scale + 12,
+      y: (rect.height - bh * scale) / 2 - minY * scale + (isMobile ? -8 : 12),
     });
   }, [diagram.parts]);
 
@@ -309,8 +320,32 @@ export const SimulationCanvas: React.FC<SimulationCanvasProps> = ({
     }
   };
 
-  const handleCanvasPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0) return;
+  const beginPinchIfTwo = () => {
+    if (activePointersRef.current.size !== 2) return;
+    const pts = Array.from(activePointersRef.current.values());
+    const dx = pts[1].x - pts[0].x;
+    const dy = pts[1].y - pts[0].y;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 4) return;
+    dragRef.current = null;
+    setIsPanning(false);
+    pinchRef.current = {
+      startDist: dist,
+      startZoom: zoomPanRef.current.zoom,
+      startMidX: (pts[0].x + pts[1].x) / 2,
+      startMidY: (pts[0].y + pts[1].y) / 2,
+      startPanX: zoomPanRef.current.pan.x,
+      startPanY: zoomPanRef.current.pan.y,
+    };
+  };
+
+  const handleCanvasPointerDown = (e: React.PointerEvent<HTMLElement>) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (activePointersRef.current.size === 2) {
+      beginPinchIfTwo();
+      return;
+    }
     setSelectedPartId(null);
     setSelectedWireId(null);
     setConfirmClear(null);
@@ -329,7 +364,14 @@ export const SimulationCanvas: React.FC<SimulationCanvasProps> = ({
   };
 
   const handlePartPointerDown = (e: React.PointerEvent, part: DiagramPart) => {
-    if (e.button !== 0 || wiringFrom) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (wiringFrom) return;
+    activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (activePointersRef.current.size === 2) {
+      e.stopPropagation();
+      beginPinchIfTwo();
+      return;
+    }
     e.stopPropagation();
     setSelectedPartId(part.id);
     setSelectedWireId(null);
@@ -343,7 +385,35 @@ export const SimulationCanvas: React.FC<SimulationCanvasProps> = ({
     };
   };
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+  const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (activePointersRef.current.has(e.pointerId)) {
+      activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    }
+
+    // 2-finger pinch-to-zoom + midpoint pan
+    if (activePointersRef.current.size === 2 && pinchRef.current) {
+      const rect = containerRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      const pts = Array.from(activePointersRef.current.values());
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      const midX = (pts[0].x + pts[1].x) / 2;
+      const midY = (pts[0].y + pts[1].y) / 2;
+      const pr = pinchRef.current;
+      const nextZoom = Number(
+        Math.max(0.35, Math.min(2.8, pr.startZoom * (dist / pr.startDist))).toFixed(3)
+      );
+      const startLocalX = pr.startMidX - rect.left;
+      const startLocalY = pr.startMidY - rect.top;
+      const worldX = (startLocalX - pr.startPanX) / pr.startZoom;
+      const worldY = (startLocalY - pr.startPanY) / pr.startZoom;
+      setZoom(nextZoom);
+      setPan({
+        x: midX - rect.left - worldX * nextZoom,
+        y: midY - rect.top - worldY * nextZoom,
+      });
+      return;
+    }
+
     if (wiringFrom) {
       setPointerWorld(clientToWorld(e.clientX, e.clientY));
     }
@@ -358,9 +428,19 @@ export const SimulationCanvas: React.FC<SimulationCanvasProps> = ({
     }
   };
 
-  const handlePointerUp = () => {
-    dragRef.current = null;
-    setIsPanning(false);
+  const handlePointerUp = (e?: React.PointerEvent<HTMLElement>) => {
+    if (e) {
+      activePointersRef.current.delete(e.pointerId);
+    } else {
+      activePointersRef.current.clear();
+    }
+    if (activePointersRef.current.size < 2) {
+      pinchRef.current = null;
+    }
+    if (activePointersRef.current.size === 0) {
+      dragRef.current = null;
+      setIsPanning(false);
+    }
   };
 
   // Smooth cursor-centered mouse-wheel & trackpad zoom (non-passive to block browser scroll/zoom)
@@ -406,17 +486,18 @@ export const SimulationCanvas: React.FC<SimulationCanvasProps> = ({
       onPointerDown={handleCanvasPointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerUp}
       onPointerLeave={handlePointerUp}
-      className="relative h-full w-full overflow-hidden select-none canvas-dot-grid"
+      className="relative h-full w-full overflow-hidden select-none canvas-dot-grid touch-none"
       style={{
         backgroundSize: `${22 * zoom}px ${22 * zoom}px`,
         backgroundPosition: `${pan.x}px ${pan.y}px`,
         cursor: wiringFrom ? 'crosshair' : isPanning ? 'grabbing' : 'grab',
       }}
     >
-      {/* Floating Top-Left Pill Toolbar (Uncluttered: Play/Stop, Add +, Reset, More ⋮) */}
+      {/* Floating Top-Left Pill Toolbar (Desktop: Play/Stop, Add +, Reset, More ⋮ | Mobile: Reset, More ⋮ since Play/Stop is in header & + is in bottom bar) */}
       <div
-        className="absolute top-3 left-3 z-30 flex items-center gap-1.5 px-2 py-1.5 rounded-full border"
+        className="absolute top-3 left-3 z-30 flex items-center gap-1.5 px-1.5 md:px-2 py-1.5 rounded-full border"
         style={{
           backgroundColor: 'var(--bg-panel)',
           borderColor: 'var(--border-subtle)',
@@ -424,29 +505,31 @@ export const SimulationCanvas: React.FC<SimulationCanvasProps> = ({
         }}
         onPointerDown={(e) => e.stopPropagation()}
       >
-        {/* Play / Stop Primary Action */}
-        {!snapshot.running ? (
-          <button
-            type="button"
-            onClick={onPlay}
-            className="btn-lime h-8 pl-3 pr-3.5 rounded-full flex items-center gap-1.5 text-[12px] font-bold tracking-wide"
-            title="Start Simulation"
-          >
-            <Play className="w-3.5 h-3.5 fill-current" />
-            PLAY
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={onStop}
-            className="btn-orange h-8 pl-3 pr-3.5 rounded-full flex items-center gap-2 text-[12px] font-bold tracking-wide"
-            title="Stop Simulation"
-          >
-            <span className="w-2 h-2 rounded-full bg-white animate-pulse-live" />
-            <Square className="w-3 h-3 fill-current" />
-            STOP
-          </button>
-        )}
+        {/* Play / Stop Primary Action (desktop only; mobile header keeps it always visible) */}
+        <div className="hidden md:flex items-center">
+          {!snapshot.running ? (
+            <button
+              type="button"
+              onClick={onPlay}
+              className="btn-lime h-8 pl-3 pr-3.5 rounded-full flex items-center gap-1.5 text-[12px] font-bold tracking-wide"
+              title="Start Simulation"
+            >
+              <Play className="w-3.5 h-3.5 fill-current" />
+              PLAY
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onStop}
+              className="btn-orange h-8 pl-3 pr-3.5 rounded-full flex items-center gap-2 text-[12px] font-bold tracking-wide"
+              title="Stop Simulation"
+            >
+              <span className="w-2 h-2 rounded-full bg-white animate-pulse-live" />
+              <Square className="w-3 h-3 fill-current" />
+              STOP
+            </button>
+          )}
+        </div>
 
         {/* Live Status & Timer when running */}
         {snapshot.running && (
@@ -470,13 +553,13 @@ export const SimulationCanvas: React.FC<SimulationCanvasProps> = ({
           </div>
         )}
 
-        <div className="w-[1px] h-5 mx-0.5" style={{ backgroundColor: 'var(--border-subtle)' }} />
+        <div className="hidden md:block w-[1px] h-5 mx-0.5" style={{ backgroundColor: 'var(--border-subtle)' }} />
 
-        {/* Add Component (+) */}
+        {/* Add Component (+) — desktop only here; mobile shows it in bottom floating bar */}
         <button
           type="button"
           onClick={() => onToggleDrawer(!drawerOpen)}
-          className="btn-lime h-8 w-8 rounded-full flex items-center justify-center"
+          className="hidden md:flex btn-lime h-8 w-8 rounded-full items-center justify-center"
           title="Add Component (+)"
           aria-label="Add Component"
         >
@@ -609,21 +692,39 @@ export const SimulationCanvas: React.FC<SimulationCanvasProps> = ({
         </div>
       </div>
 
-      {/* Wiring instruction hint */}
+      {/* Wiring instruction hint (thumb-friendly Cancel button for mobile & desktop) */}
       {wiringFrom && (
         <div
-          className="animate-fade-slide-in absolute top-16 left-3 z-30 px-3 py-1.5 rounded-full border text-[11px] font-medium flex items-center gap-2"
+          className="animate-fade-slide-in absolute top-16 left-3 right-3 md:right-auto z-30 pl-3.5 pr-1.5 py-1.5 rounded-full border text-[12px] font-medium flex items-center justify-between md:justify-start gap-2.5"
           style={{
             backgroundColor: 'var(--bg-panel)',
             borderColor: 'var(--accent-lime)',
             color: 'var(--text-primary)',
             boxShadow: 'var(--shadow-float)',
           }}
+          onPointerDown={(e) => e.stopPropagation()}
         >
-          <span className="w-2.5 h-2.5 rounded-full border border-white/40" style={{ backgroundColor: wireColor }} />
-          <span>
-            Wiring from <code className="font-mono-code" style={{ color: 'var(--accent-lime)' }}>{wiringFrom}</code> — click a target pin (Esc to cancel)
-          </span>
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="w-2.5 h-2.5 shrink-0 rounded-full border border-white/40" style={{ backgroundColor: wireColor }} />
+            <span className="truncate">
+              <span className="md:hidden">Tap destination pin to connect</span>
+              <span className="hidden md:inline">
+                Wiring from <code className="font-mono-code" style={{ color: 'var(--accent-lime)' }}>{wiringFrom}</code> — click a target pin
+              </span>
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setWiringFrom(null)}
+            className="shrink-0 h-7 px-3 rounded-full text-[11.5px] font-bold border transition-colors hover:border-[var(--accent-orange)]"
+            style={{
+              backgroundColor: 'var(--bg-editor)',
+              borderColor: 'var(--border-subtle)',
+              color: 'var(--accent-orange)',
+            }}
+          >
+            Cancel
+          </button>
         </div>
       )}
 
@@ -857,9 +958,10 @@ export const SimulationCanvas: React.FC<SimulationCanvasProps> = ({
             />
           )}
 
-          {/* Interactive Pin Hotspots */}
+          {/* Interactive Pin Hotspots (invisible 30px-equivalent thumb hit target for touch wiring) */}
           {diagram.parts.map((part) => {
             const def = getComponentDef(part.type);
+            const hitR = part.type === 'breadboard' ? 6 : Math.max(9, 14 / zoom);
             return def.pins.map((pin) => {
               const abs = getPinAbsolutePos(part, pin.id);
               if (!abs) return null;
@@ -868,15 +970,14 @@ export const SimulationCanvas: React.FC<SimulationCanvasProps> = ({
               const isHover = hoveredPin?.key === key;
               return (
                 <g key={key}>
+                  {/* Invisible generous touch target */}
                   <circle
                     cx={abs.x}
                     cy={abs.y}
-                    r={isHover || isStart ? 6 : part.type === 'breadboard' ? 4 : 4.8}
-                    fill={isStart ? wireColor : isHover ? '#CCFF00' : 'transparent'}
-                    fillOpacity={isStart || isHover ? 0.85 : 0}
-                    stroke={isStart || isHover ? '#CCFF00' : 'transparent'}
-                    strokeWidth="1.6"
-                    className="pin-hotspot pointer-events-auto"
+                    r={hitR}
+                    fill="transparent"
+                    className="pointer-events-auto cursor-crosshair"
+                    onPointerDown={(e) => e.stopPropagation()}
                     onMouseEnter={() =>
                       setHoveredPin({
                         key,
@@ -891,6 +992,19 @@ export const SimulationCanvas: React.FC<SimulationCanvasProps> = ({
                     onMouseLeave={() => setHoveredPin(null)}
                     onClick={(e) => handlePinClick(e, part.id, pin.id)}
                   />
+                  {/* Visible pin highlight ring when hovered or actively wiring */}
+                  {(isStart || isHover) && (
+                    <circle
+                      cx={abs.x}
+                      cy={abs.y}
+                      r={6.2}
+                      fill={isStart ? wireColor : '#CCFF00'}
+                      fillOpacity={0.85}
+                      stroke="#CCFF00"
+                      strokeWidth="1.6"
+                      style={{ pointerEvents: 'none' }}
+                    />
+                  )}
                 </g>
               );
             });
@@ -1007,10 +1121,10 @@ export const SimulationCanvas: React.FC<SimulationCanvasProps> = ({
         </svg>
       </div>
 
-      {/* Optional & Dismissible Onboarding Tip Bar (Bottom-Left) */}
+      {/* Optional & Dismissible Onboarding Tip Bar (Bottom-Left, desktop) */}
       {showOnboarding && !wiringFrom && (
         <div
-          className="animate-fade-slide-in absolute bottom-3 left-3 z-20 max-w-[440px] flex items-center gap-2.5 px-3.5 py-2 rounded-full border text-[11.5px]"
+          className="animate-fade-slide-in hidden md:flex absolute bottom-3 left-3 z-20 max-w-[440px] items-center gap-2.5 px-3.5 py-2 rounded-full border text-[11.5px]"
           style={{
             backgroundColor: 'var(--bg-panel)',
             borderColor: 'var(--border-subtle)',
@@ -1020,7 +1134,7 @@ export const SimulationCanvas: React.FC<SimulationCanvasProps> = ({
           onPointerDown={(e) => e.stopPropagation()}
         >
           <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: 'var(--accent-lime)' }} />
-          <span className="leading-snug truncate sm:whitespace-normal">
+          <span className="leading-snug">
             <strong style={{ color: 'var(--text-primary)' }}>1.</strong> Pick a Starter Template or write code{' '}
             <span style={{ color: 'var(--accent-lime)' }}>→</span>{' '}
             <strong style={{ color: 'var(--text-primary)' }}>2.</strong> Click <strong style={{ color: 'var(--accent-lime)' }}>+</strong> to add parts{' '}
@@ -1043,14 +1157,26 @@ export const SimulationCanvas: React.FC<SimulationCanvasProps> = ({
         </div>
       )}
 
-      {/* Floating Bottom-Right Canvas Controls (Zoom, Fit, Wire Color Picker) */}
+      {/* Floating Bottom Canvas Controls (Mobile: centered compact 40x40 touch bar | Desktop: bottom-right) */}
       <div
-        className="absolute bottom-3 right-3 z-30 flex items-center gap-2"
+        className="absolute bottom-3 inset-x-3 md:inset-x-auto md:right-3 z-30 flex items-center justify-between md:justify-end gap-2"
         onPointerDown={(e) => e.stopPropagation()}
       >
+        {/* Mobile Add Component (+) button */}
+        <button
+          type="button"
+          onClick={() => onToggleDrawer(!drawerOpen)}
+          className="md:hidden btn-lime w-10 h-10 rounded-full shrink-0 flex items-center justify-center shadow-lg"
+          style={{ boxShadow: '0 6px 20px rgba(204,255,0,0.28)' }}
+          title="Add Component (+)"
+          aria-label="Add Component"
+        >
+          <Plus className={`w-5 h-5 transition-transform ${drawerOpen ? 'rotate-45' : ''}`} strokeWidth={2.6} />
+        </button>
+
         {/* Wire Color Picker */}
         <div
-          className="flex items-center gap-1.5 px-2.5 h-9 rounded-full border"
+          className="flex items-center gap-1.5 px-2.5 h-10 md:h-9 rounded-full border overflow-x-auto max-w-[156px] sm:max-w-none"
           style={{
             backgroundColor: 'var(--bg-panel)',
             borderColor: 'var(--border-subtle)',
@@ -1070,7 +1196,7 @@ export const SimulationCanvas: React.FC<SimulationCanvasProps> = ({
                 onClick={() => setWireColor(c.hex)}
                 title={`${c.name} wire`}
                 aria-label={`${c.name} wire color`}
-                className="w-4 h-4 rounded-full transition-transform hover:scale-115"
+                className="w-5 h-5 md:w-4 md:h-4 shrink-0 rounded-full transition-transform hover:scale-115"
                 style={{
                   backgroundColor: c.hex,
                   border: '1px solid rgba(255,255,255,0.28)',
@@ -1082,9 +1208,9 @@ export const SimulationCanvas: React.FC<SimulationCanvasProps> = ({
           })}
         </div>
 
-        {/* Zoom Controls */}
+        {/* Zoom Controls (40x40 touch targets on mobile) */}
         <div
-          className="flex items-center gap-0.5 px-1 h-9 rounded-full border"
+          className="flex items-center gap-0.5 px-1 h-10 md:h-9 rounded-full border shrink-0"
           style={{
             backgroundColor: 'var(--bg-panel)',
             borderColor: 'var(--border-subtle)',
@@ -1095,7 +1221,7 @@ export const SimulationCanvas: React.FC<SimulationCanvasProps> = ({
             type="button"
             onClick={() => {
               const rect = containerRef.current?.getBoundingClientRect();
-              const nextZoom = Number(Math.max(0.4, zoom * 0.85).toFixed(2));
+              const nextZoom = Number(Math.max(0.35, zoom * 0.85).toFixed(2));
               if (rect) {
                 const cx = rect.width / 2;
                 const cy = rect.height / 2;
@@ -1105,14 +1231,14 @@ export const SimulationCanvas: React.FC<SimulationCanvasProps> = ({
               }
               setZoom(nextZoom);
             }}
-            className="w-7 h-7 rounded-full flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] active:scale-90"
+            className="w-9 h-9 md:w-7 md:h-7 rounded-full flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] active:scale-90"
             style={{ color: 'var(--text-primary)' }}
             title="Zoom Out"
             aria-label="Zoom Out"
           >
-            <ZoomOut className="w-3.5 h-3.5" />
+            <ZoomOut className="w-4 h-4 md:w-3.5 md:h-3.5" />
           </button>
-          <span className="font-mono-code text-[10.5px] w-10 text-center tabular-nums" style={{ color: 'var(--text-secondary)' }}>
+          <span className="hidden sm:inline font-mono-code text-[10.5px] w-10 text-center tabular-nums" style={{ color: 'var(--text-secondary)' }}>
             {Math.round(zoom * 100)}%
           </span>
           <button
@@ -1129,23 +1255,23 @@ export const SimulationCanvas: React.FC<SimulationCanvasProps> = ({
               }
               setZoom(nextZoom);
             }}
-            className="w-7 h-7 rounded-full flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] active:scale-90"
+            className="w-9 h-9 md:w-7 md:h-7 rounded-full flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] active:scale-90"
             style={{ color: 'var(--text-primary)' }}
             title="Zoom In"
             aria-label="Zoom In"
           >
-            <ZoomIn className="w-3.5 h-3.5" />
+            <ZoomIn className="w-4 h-4 md:w-3.5 md:h-3.5" />
           </button>
           <div className="w-[1px] h-4 mx-0.5" style={{ backgroundColor: 'var(--border-subtle)' }} />
           <button
             type="button"
             onClick={fitToScreen}
-            className="w-7 h-7 rounded-full flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] active:scale-90"
+            className="w-9 h-9 md:w-7 md:h-7 rounded-full flex items-center justify-center transition-colors hover:bg-[var(--bg-hover)] active:scale-90"
             style={{ color: 'var(--accent-lime)' }}
             title="Fit to Screen"
             aria-label="Fit to Screen"
           >
-            <Maximize2 className="w-3.5 h-3.5" />
+            <Maximize2 className="w-4 h-4 md:w-3.5 md:h-3.5" />
           </button>
         </div>
       </div>

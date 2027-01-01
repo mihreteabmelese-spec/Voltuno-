@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Code2, Cpu, Terminal } from 'lucide-react';
 import {
   ComponentType,
   DiagramData,
@@ -74,7 +75,7 @@ function loadInitialWorkspace(): SavedWorkspace {
       // ignore corrupted storage
     }
   }
-  const tpl = STARTER_TEMPLATES[0];
+  const tpl = STARTER_TEMPLATES.find((t) => t.id === 'traffic-light') ?? STARTER_TEMPLATES[0];
   return {
     templateId: tpl.id,
     code: tpl.code,
@@ -135,6 +136,18 @@ export default function App() {
   const [muted, setMuted] = useState(true);
   const [baudRate, setBaudRate] = useState(9600);
   const [fitTrigger, setFitTrigger] = useState(0);
+  const [mobileTab, setMobileTab] = useState<'code' | 'circuit' | 'serial'>('circuit');
+  const [isMobile, setIsMobile] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)');
+    const sync = () => setIsMobile(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   // Simulation runtime state
   const [snapshot, setSnapshot] = useState<SimulationSnapshot>(INITIAL_SNAPSHOT);
@@ -420,7 +433,7 @@ export default function App() {
 
   return (
     <div
-      className="h-screen w-screen flex flex-col overflow-hidden"
+      className="h-[100dvh] w-full max-w-full flex flex-col overflow-hidden"
       style={{ backgroundColor: 'var(--bg-canvas)', color: 'var(--text-primary)' }}
     >
       {/* Section 1: Top Navbar */}
@@ -441,10 +454,13 @@ export default function App() {
         theme={theme}
         onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
         unsaved={unsaved}
+        running={snapshot.running}
+        onPlay={handlePlay}
+        onStop={handleStop}
       />
 
-      {/* Sections 2 & 3: Split Code Editor & Simulation Canvas */}
-      <main ref={workspaceRef} className="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden relative">
+      {/* Sections 2 & 3: Desktop Split-Screen / Mobile Single-Pane Workspace */}
+      <main ref={workspaceRef} className="flex-1 flex flex-row min-h-0 min-w-0 overflow-hidden relative">
         <style>{`
           @media (min-width: 768px) {
             .voltuno-editor-pane { width: ${splitPct}% !important; }
@@ -452,8 +468,12 @@ export default function App() {
           }
         `}</style>
 
-        {/* Left Pane: Code Editor */}
-        <div className="voltuno-editor-pane h-[44%] md:h-full w-full min-w-0 min-h-0 shrink-0">
+        {/* Left Pane: Code Editor (full-width on mobile when mobileTab === 'code') */}
+        <div
+          className={`voltuno-editor-pane h-full w-full min-w-0 min-h-0 shrink-0 ${
+            mobileTab === 'code' ? 'flex flex-col' : 'hidden'
+          } md:flex md:flex-col`}
+        >
           <CodeEditorPane
             code={code}
             onCodeChange={(next) => {
@@ -474,7 +494,7 @@ export default function App() {
           />
         </div>
 
-        {/* Resizable Splitter Sash */}
+        {/* Resizable Splitter Sash (desktop only) */}
         <div
           onPointerDown={startSplitDrag}
           className="hidden md:flex w-[5px] shrink-0 cursor-col-resize items-center justify-center group z-20 -mx-[2px]"
@@ -486,9 +506,17 @@ export default function App() {
           />
         </div>
 
-        {/* Right Pane: Simulation Canvas + Collapsible Bottom Serial Drawer */}
-        <div className="voltuno-canvas-pane flex-1 md:flex-none h-[56%] md:h-full min-w-0 min-h-0 flex flex-col">
-          <div className="flex-1 min-h-0 relative">
+        {/* Right Pane: Simulation Canvas + Serial Drawer */}
+        <div
+          className={`voltuno-canvas-pane flex-1 md:flex-none h-full min-w-0 min-h-0 flex-col ${
+            mobileTab === 'circuit' || mobileTab === 'serial' ? 'flex' : 'hidden'
+          } md:flex`}
+        >
+          <div
+            className={`flex-1 min-h-0 relative ${
+              mobileTab === 'circuit' ? 'block' : 'hidden'
+            } md:block`}
+          >
             <SimulationCanvas
               diagram={diagram}
               snapshot={snapshot}
@@ -516,46 +544,88 @@ export default function App() {
             />
           </div>
 
-          {/* Section 4: Collapsible Bottom Serial Monitor / Plotter Drawer */}
-          <SerialDrawer
-            open={serialOpen}
-            onToggleOpen={() => setSerialOpen((v) => !v)}
-            height={serialHeight}
-            entries={serialEntries}
-            plotterSamples={plotterSamples}
-            baudRate={baudRate}
-            onBaudChange={setBaudRate}
-            onSend={(text) => engineRef.current?.sendSerialInput(text)}
-            onClear={() => {
-              setSerialEntries([]);
-              setPlotterSamples([]);
-            }}
-            running={snapshot.running}
-          />
+          {/* Section 4: Collapsible Serial Drawer (Desktop) / Full-Pane Serial Tab (Mobile) */}
+          <div className={`${mobileTab === 'serial' ? 'flex flex-1 min-h-0' : 'hidden'} md:block`}>
+            <SerialDrawer
+              open={serialOpen || (isMobile && mobileTab === 'serial')}
+              onToggleOpen={() => setSerialOpen((v) => !v)}
+              height={serialHeight}
+              entries={serialEntries}
+              plotterSamples={plotterSamples}
+              baudRate={baudRate}
+              onBaudChange={setBaudRate}
+              onSend={(text) => engineRef.current?.sendSerialInput(text)}
+              onClear={() => {
+                setSerialEntries([]);
+                setPlotterSamples([]);
+              }}
+              running={snapshot.running}
+              fullScreen={isMobile && mobileTab === 'serial'}
+            />
+          </div>
         </div>
       </main>
 
-      {/* Static creator credit visible on mobile viewports where navbar badge hides */}
-      <footer
-        className="sm:hidden h-7 shrink-0 px-3 border-t flex items-center justify-center select-none"
+      {/* Mobile Bottom 3-Tab Workspace Switcher */}
+      <nav
+        className="md:hidden shrink-0 border-t px-2.5 pt-1.5 select-none z-30"
         style={{
           backgroundColor: 'var(--bg-panel)',
           borderColor: 'var(--border-subtle)',
+          paddingBottom: 'calc(0.45rem + env(safe-area-inset-bottom, 0px))',
         }}
+        aria-label="Workspace tabs"
       >
         <div
-          className="inline-flex items-center gap-1.5 text-[10.5px] font-medium"
-          style={{ color: 'var(--text-primary)' }}
+          className="grid grid-cols-3 gap-1 p-1 rounded-2xl border"
+          style={{
+            backgroundColor: 'var(--bg-editor)',
+            borderColor: 'var(--border-subtle)',
+          }}
         >
-          <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: 'var(--accent-lime)' }} />
-          <span>Built by Midaso Edasa Busho</span>
+          {(
+            [
+              { id: 'code' as const, label: 'Code', icon: Code2 },
+              { id: 'circuit' as const, label: 'Circuit', icon: Cpu },
+              { id: 'serial' as const, label: 'Serial', icon: Terminal },
+            ]
+          ).map((t) => {
+            const active = mobileTab === t.id;
+            const Icon = t.icon;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => {
+                  setMobileTab(t.id);
+                  if (t.id === 'circuit') {
+                    setFitTrigger((n) => n + 1);
+                  }
+                }}
+                className="h-10 rounded-xl flex items-center justify-center gap-1.5 text-[13px] font-semibold transition-all active:scale-95"
+                style={{
+                  backgroundColor: active ? 'var(--accent-lime)' : 'transparent',
+                  color: active ? 'var(--accent-lime-ink)' : 'var(--text-secondary)',
+                }}
+              >
+                <Icon className="w-4 h-4 shrink-0" />
+                <span>{t.label}</span>
+                {t.id === 'serial' && serialEntries.length > 0 && !active && (
+                  <span
+                    className="w-1.5 h-1.5 rounded-full"
+                    style={{ backgroundColor: 'var(--accent-orange)' }}
+                  />
+                )}
+              </button>
+            );
+          })}
         </div>
-      </footer>
+      </nav>
 
       {/* Toast Notification */}
       {toast && (
         <div
-          className="animate-fade-slide-in fixed bottom-12 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full border text-[12px] font-semibold flex items-center gap-2 pointer-events-none"
+          className="animate-fade-slide-in fixed bottom-20 md:bottom-12 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full border text-[12px] font-semibold flex items-center gap-2 pointer-events-none max-w-[calc(100vw-24px)]"
           style={{
             backgroundColor: 'var(--bg-elevated)',
             borderColor: 'var(--accent-lime)',
@@ -563,8 +633,8 @@ export default function App() {
             boxShadow: 'var(--shadow-float)',
           }}
         >
-          <span className="w-2 h-2 rounded-full" style={{ backgroundColor: 'var(--accent-lime)' }} />
-          {toast}
+          <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: 'var(--accent-lime)' }} />
+          <span className="truncate">{toast}</span>
         </div>
       )}
     </div>
