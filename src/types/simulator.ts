@@ -95,7 +95,7 @@ export interface StarterTemplate {
   id: string;
   name: string;
   tagline: string;
-  difficulty: 'Beginner' | 'Intermediate';
+  difficulty: 'Beginner' | 'Intermediate' | 'Sensors';
   code: string;
   diagram: DiagramData;
 }

@@ -8,6 +8,7 @@ import {
   Moon,
   Play,
   Save,
+  Search,
   Share2,
   Square,
   Sun,
@@ -15,6 +16,19 @@ import {
   Zap,
 } from 'lucide-react';
 import { StarterTemplate, ThemeMode } from '../types/simulator';
+
+type TemplateFilter = 'All' | StarterTemplate['difficulty'];
+
+const TEMPLATE_FILTER_TABS: TemplateFilter[] = ['All', 'Beginner', 'Intermediate', 'Sensors'];
+
+const DIFFICULTY_META: Record<
+  StarterTemplate['difficulty'],
+  { heading: string; color: string }
+> = {
+  Beginner: { heading: 'Beginner — LEDs & Inputs', color: 'var(--accent-lime)' },
+  Intermediate: { heading: 'Intermediate — Sound, Motion & Displays', color: 'var(--code-keyword)' },
+  Sensors: { heading: 'Sensors & Smart Systems', color: 'var(--accent-orange)' },
+};
 
 interface TopNavbarProps {
   templates: StarterTemplate[];
@@ -50,6 +64,8 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
   onOpenLanding,
 }) => {
   const [tplOpen, setTplOpen] = useState(false);
+  const [tplFilter, setTplFilter] = useState<TemplateFilter>('All');
+  const [tplQuery, setTplQuery] = useState('');
   const [saveMenuOpen, setSaveMenuOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const tplRef = useRef<HTMLDivElement>(null);
@@ -65,15 +81,41 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
   }, []);
 
   useEffect(() => {
-    if (!mobileMenuOpen) return;
+    if (!mobileMenuOpen && !tplOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMobileMenuOpen(false);
+      if (e.key === 'Escape') {
+        setMobileMenuOpen(false);
+        setTplOpen(false);
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [mobileMenuOpen]);
+  }, [mobileMenuOpen, tplOpen]);
 
   const activeTpl = templates.find((t) => t.id === activeTemplateId);
+
+  const normalizedQuery = tplQuery.trim().toLowerCase();
+  const filteredTemplates = templates.filter((tpl) => {
+    if (tplFilter !== 'All' && tpl.difficulty !== tplFilter) return false;
+    if (!normalizedQuery) return true;
+    return (
+      tpl.name.toLowerCase().includes(normalizedQuery) ||
+      tpl.tagline.toLowerCase().includes(normalizedQuery) ||
+      tpl.difficulty.toLowerCase().includes(normalizedQuery)
+    );
+  });
+
+  const groupedTemplates: Array<{
+    difficulty: StarterTemplate['difficulty'];
+    heading: string;
+    items: StarterTemplate[];
+  }> = (['Beginner', 'Intermediate', 'Sensors'] as const)
+    .map((diff) => ({
+      difficulty: diff,
+      heading: DIFFICULTY_META[diff].heading,
+      items: filteredTemplates.filter((t) => t.difficulty === diff),
+    }))
+    .filter((g) => g.items.length > 0);
 
   return (
     <>
@@ -139,64 +181,161 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
 
             {tplOpen && (
               <div
-                className="animate-fade-slide-in absolute left-0 top-11 w-80 rounded-2xl border overflow-hidden z-50"
+                className="animate-fade-slide-in absolute left-0 top-11 w-[420px] max-w-[92vw] rounded-2xl border overflow-hidden z-50 flex flex-col"
                 style={{
                   backgroundColor: 'var(--bg-elevated)',
                   borderColor: 'var(--border-subtle)',
                   boxShadow: 'var(--shadow-float)',
                 }}
               >
+                {/* Header + Search + Category Filter Tabs */}
                 <div
-                  className="px-3.5 py-2 text-[11px] font-mono-code font-semibold uppercase tracking-wider border-b"
-                  style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
+                  className="p-3 space-y-2.5 border-b"
+                  style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-panel)' }}
                 >
-                  Starter Templates
-                </div>
-                <div className="py-1 max-h-80 overflow-y-auto">
-                  {templates.map((tpl) => {
-                    const selected = tpl.id === activeTemplateId;
-                    return (
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className="text-[11px] font-mono-code font-semibold uppercase tracking-wider"
+                      style={{ color: 'var(--text-secondary)' }}
+                    >
+                      Starter Templates
+                    </span>
+                    <span
+                      className="text-[11px] font-mono-code tabular-nums"
+                      style={{ color: 'var(--text-muted)' }}
+                    >
+                      {filteredTemplates.length} of {templates.length}
+                    </span>
+                  </div>
+
+                  {/* Search Bar */}
+                  <div className="relative">
+                    <Search
+                      className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                      style={{ color: 'var(--text-muted)' }}
+                    />
+                    <input
+                      type="text"
+                      value={tplQuery}
+                      onChange={(e) => setTplQuery(e.target.value)}
+                      placeholder="Search LED, servo, LCD, ultrasonic..."
+                      className="w-full h-9 pl-8 pr-8 rounded-xl border text-[13px] outline-none focus:border-[var(--accent-lime)]"
+                      style={{
+                        backgroundColor: 'var(--bg-editor)',
+                        borderColor: 'var(--border-subtle)',
+                        color: 'var(--text-primary)',
+                      }}
+                    />
+                    {tplQuery && (
                       <button
-                        key={tpl.id}
+                        type="button"
+                        onClick={() => setTplQuery('')}
+                        aria-label="Clear template search"
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full flex items-center justify-center hover:bg-[var(--bg-hover)]"
+                        style={{ color: 'var(--text-muted)' }}
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Segmented Category Filter Tabs */}
+                  <div
+                    className="grid grid-cols-4 gap-1 p-1 rounded-xl border"
+                    style={{
+                      backgroundColor: 'var(--bg-editor)',
+                      borderColor: 'var(--border-subtle)',
+                    }}
+                  >
+                    {TEMPLATE_FILTER_TABS.map((tab) => {
+                      const active = tplFilter === tab;
+                      return (
+                        <button
+                          key={tab}
+                          type="button"
+                          onClick={() => setTplFilter(tab)}
+                          className="h-7 px-2 rounded-lg text-[12px] font-semibold whitespace-nowrap transition-colors"
+                          style={{
+                            backgroundColor: active ? 'var(--accent-lime)' : 'transparent',
+                            color: active ? 'var(--accent-lime-ink)' : 'var(--text-secondary)',
+                          }}
+                        >
+                          {tab}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Template List Grouped by Difficulty */}
+                <div className="max-h-[420px] overflow-y-auto divide-y" style={{ borderColor: 'var(--border-subtle)' }}>
+                  {groupedTemplates.length === 0 ? (
+                    <div className="p-6 text-center space-y-2.5">
+                      <p className="text-[13px]" style={{ color: 'var(--text-secondary)' }}>
+                        No starter templates match &ldquo;{tplQuery}&rdquo;.
+                      </p>
+                      <button
                         type="button"
                         onClick={() => {
-                          onSelectTemplate(tpl);
-                          setTplOpen(false);
+                          setTplQuery('');
+                          setTplFilter('All');
                         }}
-                        className="w-full text-left px-3.5 py-2.5 flex flex-col gap-0.5 transition-colors hover:bg-[var(--bg-hover)]"
+                        className="h-8 px-3.5 rounded-lg border text-[12px] font-semibold hover:bg-[var(--bg-hover)]"
                         style={{
-                          backgroundColor: selected ? 'var(--bg-hover)' : 'transparent',
+                          borderColor: 'var(--border-subtle)',
+                          color: 'var(--accent-lime)',
                         }}
                       >
-                        <div className="flex items-center justify-between gap-2">
-                          <span
-                            className="text-[13px] font-semibold"
-                            style={{ color: selected ? 'var(--accent-lime)' : 'var(--text-primary)' }}
-                          >
-                            {tpl.name}
-                          </span>
-                          <span
-                            className="text-[10.5px] font-mono-code px-2 py-0.5 rounded-full"
-                            style={{
-                              backgroundColor:
-                                tpl.difficulty === 'Beginner'
-                                  ? 'rgba(204,255,0,0.14)'
-                                  : 'rgba(224,59,22,0.16)',
-                              color:
-                                tpl.difficulty === 'Beginner'
-                                  ? 'var(--accent-lime)'
-                                  : 'var(--accent-orange)',
-                            }}
-                          >
-                            {tpl.difficulty}
-                          </span>
-                        </div>
-                        <span className="text-[11.5px]" style={{ color: 'var(--text-secondary)' }}>
-                          {tpl.tagline}
-                        </span>
+                        Reset filters
                       </button>
-                    );
-                  })}
+                    </div>
+                  ) : (
+                    groupedTemplates.map((group) => (
+                      <div key={group.difficulty} className="py-1.5" style={{ borderColor: 'var(--border-subtle)' }}>
+                        <div
+                          className="px-3.5 py-1.5 text-[11px] font-mono-code font-semibold tracking-wide"
+                          style={{ color: DIFFICULTY_META[group.difficulty].color }}
+                        >
+                          {group.heading}
+                        </div>
+                        {group.items.map((tpl) => {
+                          const selected = tpl.id === activeTemplateId;
+                          return (
+                            <button
+                              key={tpl.id}
+                              type="button"
+                              onClick={() => {
+                                onSelectTemplate(tpl);
+                                setTplOpen(false);
+                              }}
+                              className="w-full text-left px-3.5 py-2 flex flex-col gap-0.5 transition-colors hover:bg-[var(--bg-hover)]"
+                              style={{
+                                backgroundColor: selected ? 'var(--bg-hover)' : 'transparent',
+                              }}
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <span
+                                  className="text-[13px] font-semibold truncate"
+                                  style={{ color: selected ? 'var(--accent-lime)' : 'var(--text-primary)' }}
+                                >
+                                  {tpl.name}
+                                </span>
+                                <span
+                                  className="text-[11px] font-mono-code shrink-0"
+                                  style={{ color: DIFFICULTY_META[tpl.difficulty].color }}
+                                >
+                                  {selected ? 'Active' : tpl.difficulty}
+                                </span>
+                              </div>
+                              <span className="text-[11.5px] line-clamp-1" style={{ color: 'var(--text-secondary)' }}>
+                                {tpl.tagline}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ))
+                  )}
                 </div>
               </div>
             )}
@@ -544,59 +683,155 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
               </div>
 
               {/* Starter Templates */}
-              <div className="space-y-2">
-                <p
-                  className="text-[11px] font-mono-code font-semibold uppercase tracking-wider px-1"
-                  style={{ color: 'var(--text-muted)' }}
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between px-1">
+                  <p
+                    className="text-[11px] font-mono-code font-semibold uppercase tracking-wider"
+                    style={{ color: 'var(--text-muted)' }}
+                  >
+                    Starter Templates
+                  </p>
+                  <span
+                    className="text-[11px] font-mono-code tabular-nums"
+                    style={{ color: 'var(--text-muted)' }}
+                  >
+                    {filteredTemplates.length}/{templates.length}
+                  </span>
+                </div>
+
+                {/* Mobile Search */}
+                <div className="relative">
+                  <Search
+                    className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                    style={{ color: 'var(--text-muted)' }}
+                  />
+                  <input
+                    type="text"
+                    value={tplQuery}
+                    onChange={(e) => setTplQuery(e.target.value)}
+                    placeholder="Search templates..."
+                    className="w-full h-10 pl-9 pr-8 rounded-xl border text-[16px] md:text-[13px] outline-none focus:border-[var(--accent-lime)]"
+                    style={{
+                      backgroundColor: 'var(--bg-editor)',
+                      borderColor: 'var(--border-subtle)',
+                      color: 'var(--text-primary)',
+                    }}
+                  />
+                  {tplQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setTplQuery('')}
+                      aria-label="Clear search"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center"
+                      style={{ color: 'var(--text-muted)' }}
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+
+                {/* Mobile Category Filter Tabs */}
+                <div
+                  className="grid grid-cols-4 gap-1 p-1 rounded-xl border"
+                  style={{
+                    backgroundColor: 'var(--bg-editor)',
+                    borderColor: 'var(--border-subtle)',
+                  }}
                 >
-                  Starter Templates
-                </p>
-                <div className="space-y-1.5">
-                  {templates.map((tpl) => {
-                    const selected = tpl.id === activeTemplateId;
+                  {TEMPLATE_FILTER_TABS.map((tab) => {
+                    const active = tplFilter === tab;
                     return (
                       <button
-                        key={tpl.id}
+                        key={tab}
                         type="button"
-                        onClick={() => {
-                          onSelectTemplate(tpl);
-                          setMobileMenuOpen(false);
-                        }}
-                        className="w-full text-left p-3 rounded-xl border flex flex-col gap-0.5 transition-colors"
+                        onClick={() => setTplFilter(tab)}
+                        className="h-8 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-colors"
                         style={{
-                          backgroundColor: selected ? 'var(--bg-hover)' : 'var(--bg-editor)',
-                          borderColor: selected ? 'var(--accent-lime)' : 'var(--border-subtle)',
+                          backgroundColor: active ? 'var(--accent-lime)' : 'transparent',
+                          color: active ? 'var(--accent-lime-ink)' : 'var(--text-secondary)',
                         }}
                       >
-                        <div className="flex items-center justify-between gap-2">
-                          <span
-                            className="text-[13px] font-semibold"
-                            style={{ color: selected ? 'var(--accent-lime)' : 'var(--text-primary)' }}
-                          >
-                            {tpl.name}
-                          </span>
-                          <span
-                            className="text-[10px] font-mono-code px-2 py-0.5 rounded-full"
-                            style={{
-                              backgroundColor:
-                                tpl.difficulty === 'Beginner'
-                                  ? 'rgba(204,255,0,0.14)'
-                                  : 'rgba(224,59,22,0.16)',
-                              color:
-                                tpl.difficulty === 'Beginner'
-                                  ? 'var(--accent-lime)'
-                                  : 'var(--accent-orange)',
-                            }}
-                          >
-                            {tpl.difficulty}
-                          </span>
-                        </div>
-                        <span className="text-[11.5px]" style={{ color: 'var(--text-secondary)' }}>
-                          {tpl.tagline}
-                        </span>
+                        {tab}
                       </button>
                     );
                   })}
+                </div>
+
+                <div className="space-y-3">
+                  {groupedTemplates.length === 0 ? (
+                    <div
+                      className="p-4 rounded-xl border text-center space-y-2"
+                      style={{
+                        backgroundColor: 'var(--bg-editor)',
+                        borderColor: 'var(--border-subtle)',
+                      }}
+                    >
+                      <p className="text-[12.5px]" style={{ color: 'var(--text-secondary)' }}>
+                        No templates match &ldquo;{tplQuery}&rdquo;.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setTplQuery('');
+                          setTplFilter('All');
+                        }}
+                        className="h-8 px-3 rounded-lg border text-[12px] font-semibold"
+                        style={{
+                          borderColor: 'var(--border-subtle)',
+                          color: 'var(--accent-lime)',
+                        }}
+                      >
+                        Show all templates
+                      </button>
+                    </div>
+                  ) : (
+                    groupedTemplates.map((group) => (
+                      <div key={group.difficulty} className="space-y-1.5">
+                        <p
+                          className="text-[10.5px] font-mono-code font-semibold px-1"
+                          style={{ color: DIFFICULTY_META[group.difficulty].color }}
+                        >
+                          {group.heading}
+                        </p>
+                        {group.items.map((tpl) => {
+                          const selected = tpl.id === activeTemplateId;
+                          return (
+                            <button
+                              key={tpl.id}
+                              type="button"
+                              onClick={() => {
+                                onSelectTemplate(tpl);
+                                setMobileMenuOpen(false);
+                              }}
+                              className="w-full text-left p-3 rounded-xl border flex flex-col gap-0.5 transition-colors"
+                              style={{
+                                backgroundColor: selected ? 'var(--bg-hover)' : 'var(--bg-editor)',
+                                borderColor: selected ? 'var(--accent-lime)' : 'var(--border-subtle)',
+                              }}
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <span
+                                  className="text-[13px] font-semibold"
+                                  style={{ color: selected ? 'var(--accent-lime)' : 'var(--text-primary)' }}
+                                >
+                                  {tpl.name}
+                                </span>
+                                <span
+                                  className="text-[10.5px] font-mono-code shrink-0"
+                                  style={{ color: DIFFICULTY_META[tpl.difficulty].color }}
+                                >
+                                  {selected ? 'Active' : tpl.difficulty}
+                                </span>
+                              </div>
+                              <span className="text-[11.5px]" style={{ color: 'var(--text-secondary)' }}>
+                                {tpl.tagline}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ))
+                  )}
                 </div>
               </div>
             </div>

@@ -254,9 +254,14 @@ export default function App() {
     setTemplateId(tpl.id);
     setCode(tpl.code);
     setDiagram(structuredClone(tpl.diagram));
-    setFitTrigger((n) => n + 1);
+    if (isMobile) {
+      setMobileTab('circuit');
+    }
+    requestAnimationFrame(() => {
+      setFitTrigger((n) => n + 1);
+    });
     setUnsaved(false);
-    showToast(`Loaded template: ${tpl.name}`);
+    showToast(`Loaded: ${tpl.name} — Click Play to run!`);
   };
 
   const handlePlay = () => {
